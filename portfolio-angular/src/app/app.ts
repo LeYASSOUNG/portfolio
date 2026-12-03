@@ -151,6 +151,14 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
 
   private runPreloader() {
     if (!this.isBrowser || this.hideLayout || this.motion.prefersReducedMotion()) return;
+
+    try {
+      if (sessionStorage.getItem('yd_preloader_seen') === '1') return;
+      sessionStorage.setItem('yd_preloader_seen', '1');
+    } catch {
+      // sessionStorage indisponible (navigation privée stricte) : on joue une fois
+    }
+
     this.showPreloader.set(true);
 
     requestAnimationFrame(() => {
