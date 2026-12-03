@@ -1,11 +1,15 @@
 import { catchError, of } from 'rxjs';
-import { Component, AfterViewInit, OnDestroy, OnInit, ElementRef, PLATFORM_ID, Inject, signal, computed, NgZone } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, OnInit, ElementRef, PLATFORM_ID, Inject, signal, computed, NgZone, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser, NgClass } from '@angular/common';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TranslationService } from '../../services/translation.service';
 import { GithubService, RepoStats } from '../../services/github';
 import { Swiper } from 'swiper';
 import { Navigation, Pagination } from 'swiper/modules';
 import { ApiService } from '../../services/api.service';
+import { MotionService } from '../../services/motion.service';
+import { RevealDirective } from '../../directives/reveal.directive';
 
 interface Project {
   id: string;
@@ -23,7 +27,7 @@ interface Project {
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, NgClass],
+  imports: [CommonModule, NgClass, RevealDirective],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
 })
@@ -32,6 +36,8 @@ interface Project {
  * Affiche une grille de projets interactifs avec filtres par catégorie, carrousels d'images isolés et stats GitHub.
  */
 export class Projects implements OnInit, AfterViewInit, OnDestroy {
+  private readonly motion = inject(MotionService);
+  private ctx: gsap.Context | null = null;
   private autoScrollInterval: any;
 
   loadError = signal(false);
@@ -59,6 +65,10 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
     this.activeCategory.set(category);
     if (isPlatformBrowser(this.platformId)) {
       this.scheduleSwipers();
+      requestAnimationFrame(() => {
+        this.animateCards(true);
+        this.motion.refresh();
+      });
     }
   }
 
@@ -184,6 +194,10 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
 
       if (isPlatformBrowser(this.platformId)) {
         this.scheduleSwipers();
+        requestAnimationFrame(() => {
+          this.animateCards(false);
+          this.motion.refresh();
+        });
       }
     });
   }
@@ -200,10 +214,53 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy() {
     clearTimeout(this.swiperTimer);
     clearTimeout(this.autoScrollStart);
+    this.ctx?.revert();
+    this.ctx = null;
     this.destroySwipers();
     if (this.autoScrollInterval) {
       clearInterval(this.autoScrollInterval);
     }
+  }
+
+  /** Révèle les cartes projets en cascade (scroll au chargement, immédiat sur filtre). */
+  private animateCards(immediate: boolean): void {
+    if (this.motion.prefersReducedMotion() || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const host = this.host.nativeElement;
+    const grid = host.querySelector('.projects-grid');
+    const cards = host.querySelectorAll('.project-wrapper');
+    if (!grid || cards.length === 0) return;
+
+    this.ctx?.revert();
+    gsap.registerPlugin(ScrollTrigger);
+
+    this.ngZone.runOutsideAngular(() => {
+      this.ctx = gsap.context(() => {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: immediate ? 18 : 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: immediate ? 0.6 : this.motion.DURATION,
+            stagger: this.motion.STAGGER,
+            ease: this.motion.EASE,
+            clearProps: 'transform',
+            ...(immediate
+              ? {}
+              : {
+                  scrollTrigger: {
+                    trigger: grid,
+                    start: 'top 88%',
+                    once: true,
+                  },
+                }),
+          },
+        );
+      }, host);
+    });
   }
 
   private destroySwipers() {

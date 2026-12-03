@@ -1,10 +1,28 @@
+@if (showPreloader()) {
+  <div class="site-preloader" id="sitePreloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <span class="preloader-monogram">YD</span>
+      <span class="preloader-bar"></span>
+    </div>
+  </div>
+}
+
 @if (!hideLayout) {
   <app-navbar></app-navbar>
 }
 
-<main id="main-content" tabindex="-1" [@routeAnimations]="prepareRoute(outlet)">
-  <router-outlet #outlet="outlet"></router-outlet>
+<main id="main-content" tabindex="-1">
+  <router-outlet></router-outlet>
 </main>
+
+@if (showPreloader()) {
+  <div class="site-preloader" id="sitePreloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <span class="preloader-monogram">YD</span>
+      <span class="preloader-bar"></span>
+    </div>
+  </div>
+}
 
 @if (!hideLayout) {
   <app-footer></app-footer>

@@ -1,7 +1,7 @@
 <!-- Section Compétences : Mise en avant des compétences techniques et soft skills -->
 <section id="skills" class="skills-section" aria-labelledby="skills-title">
   <div class="container">
-    <div class="section-header reveal">
+    <div class="section-header" appReveal>
       <h2 id="skills-title" class="gradient-text">
         <i class="fas fa-tools" aria-hidden="true"></i> {{ translation.translate('skills.title') }}
       </h2>
@@ -10,14 +10,14 @@
 
     <div class="skills-grid">
       <!-- Compétences techniques avec barres de progression -->
-      <div class="reveal">
+      <div appReveal>
         <h3 class="skill-title">{{ translation.translate('skills.tech_title') }}</h3>
         <div class="skill-cards-container">
           @for (skill of skills(); track skill.id) {
           <div class="skill-glass-card glass-card magnetic">
             <div class="skill-info">
               <span class="skill-name" id="skill-{{skill.id}}">{{ skill.name }}</span>
-              <span class="skill-pct" aria-hidden="true">{{ skill.level }}%</span>
+              <span class="skill-pct" [attr.data-level]="skill.level" aria-hidden="true">{{ skill.level }}%</span>
             </div>
             <!-- role="progressbar" expose la valeur aux lecteurs d'écran -->
             <div
@@ -38,9 +38,9 @@
       </div>
 
       <!-- Soft skills / Compétences interpersonnelles (Travail d'équipe, etc.) -->
-      <div class="reveal">
+      <div appReveal [appRevealDelay]="0.08">
         <h3 class="skill-title">{{ translation.translate('skills.soft_title') }}</h3>
-        <div class="soft-skills-grid" role="list">
+        <div class="soft-skills-grid" appReveal="children" role="list">
           <div class="soft-item glass-card magnetic" role="listitem">
             <div class="soft-icon icon-blue" aria-hidden="true"><i class="fas fa-users"></i></div>
             <div class="soft-content">
@@ -74,13 +74,13 @@
     </div>
 
     <!-- Technologies principales (Grille d'icônes des langages et outils) -->
-    <div class="tech-stack-wrap reveal">
+    <div class="tech-stack-wrap" appReveal>
       <div class="tech-title-container">
         <h3 class="skill-title tech-title-center">Tech Stack</h3>
       </div>
       <div class="tech-marquee-container">
         <!-- role="list" sur la grille + role="img" sur chaque carte pour annoncer la technologie -->
-        <div class="tech-grid" role="list">
+        <div class="tech-grid" appReveal="children" role="list">
           <div class="tech-card magnetic glass-card" role="listitem" title="HTML5" aria-label="HTML5">
             <i class="fab fa-html5 color-html" aria-hidden="true"></i>
           </div>

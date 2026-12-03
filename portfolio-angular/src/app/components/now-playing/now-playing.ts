@@ -1,11 +1,12 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RevealDirective } from '../../directives/reveal.directive';
 import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-now-playing',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RevealDirective],
   templateUrl: './now-playing.html',
   styleUrl: './now-playing.css',
 })

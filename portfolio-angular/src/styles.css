@@ -194,6 +194,63 @@ body.light-theme p {
   color: var(--text-muted);
 }
 
+/* =========================================
+   Préloader (initiales YD, transform/opacity uniquement)
+   ========================================= */
+.site-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-body, #090d16);
+  color: var(--text, #f8fafc);
+  pointer-events: none;
+}
+
+body.light-theme .site-preloader {
+  background: var(--bg-section, #f8fafc);
+  color: var(--text, #0f172a);
+}
+
+.preloader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.preloader-monogram {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  background: var(--grad-aurora, linear-gradient(135deg, var(--primary, #6c63ff), var(--accent-cyan, #06b6d4)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.preloader-bar {
+  width: 96px;
+  height: 3px;
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--grad-aurora, linear-gradient(90deg, var(--primary, #6c63ff), var(--accent-cyan, #06b6d4)));
+}
+
+/* Masque mot par mot pour le titre Hero */
+.hero-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.hero-word {
+  display: inline-block;
+}
+
 /* Fix mesh background to not be too dark */
 body.light-theme #mesh-gradient .mesh-ball {
   opacity: 0.3;

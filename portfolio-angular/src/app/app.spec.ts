@@ -8,7 +8,25 @@ import { App } from './app';
 
 describe('App', () => {
   beforeEach(async () => {
-    // jsdom n'implémente pas IntersectionObserver (utilisé pour les animations "reveal")
+    // jsdom n'implémente ni IntersectionObserver ni matchMedia (utilisé par GSAP ScrollTrigger)
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
     vi.stubGlobal(
       'IntersectionObserver',
       class {

@@ -8,16 +8,28 @@
 
   <div class="hero-grid container">
     <!-- Contenu gauche : Textes d'introduction, appel à l'action et réseaux sociaux -->
-    <div class="hero-content reveal">
+    <div class="hero-content">
       <div class="hero-badge magnetic" aria-hidden="true">
         <span class="badge-dot"></span>
         {{ translation.translate('hero.badge') }}
       </div>
 
       <h1 id="hero-title" class="hero-title">
-        <span class="text-slide-up">{{ translation.translate('hero.greeting') }}</span
-        ><br />
-        <span class="gradient-text hero-name">Diarrassouba Yassoungo Y.</span>
+        <span class="hero-word-mask">
+          <span class="hero-word text-slide-up">{{ translation.translate('hero.greeting') }}</span>
+        </span>
+        <br />
+        <span class="hero-word-mask">
+          <span class="hero-word gradient-text hero-name">Diarrassouba</span>
+        </span>
+        {{ ' ' }}
+        <span class="hero-word-mask">
+          <span class="hero-word gradient-text hero-name">Yassoungo</span>
+        </span>
+        {{ ' ' }}
+        <span class="hero-word-mask">
+          <span class="hero-word gradient-text hero-name">Y.</span>
+        </span>
         <span class="wave-emoji" aria-hidden="true">👋</span>
       </h1>
 
@@ -93,7 +105,7 @@
     </div>
 
     <!-- Zone droite : Photo de profil animée et badges de compétences flottants -->
-    <div class="hero-image-area reveal" aria-hidden="true">
+    <div class="hero-image-area" aria-hidden="true">
       <div class="hero-img-container">
         <div class="hero-img-glow"></div>
         <div class="hero-img-frame glass-card">

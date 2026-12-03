@@ -227,11 +227,21 @@
   object-fit: cover;
   object-position: top center;
   display: block;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .project-glass-card:hover .project-image {
-  transform: scale(1.04);
+  transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-inner-swiper .project-image {
+    transition: none;
+  }
+  .project-glass-card:hover .project-image {
+    transform: none;
+  }
 }
 
 /* ── Inner Navigation Arrows ───────────────────────────────────── */

@@ -1,12 +1,13 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RevealDirective } from '../../directives/reveal.directive';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 
 @Component({
   selector: 'app-company',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RevealDirective],
   templateUrl: './company.html',
   styleUrl: './company.css',
 })
@@ -19,7 +20,7 @@ export class Company implements OnInit {
   constructor(
     public translation: TranslationService,
     private apiService: ApiService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.apiService.getSettings().subscribe((data) => this.settings.set(data));

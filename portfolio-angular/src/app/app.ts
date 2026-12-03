@@ -1,12 +1,13 @@
-import { Component, HostListener, Inject, PLATFORM_ID, AfterViewInit, OnInit, OnDestroy, NgZone, DestroyRef, inject } from '@angular/core';
-import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
+import { Component, HostListener, Inject, PLATFORM_ID, AfterViewInit, OnInit, OnDestroy, NgZone, DestroyRef, inject, signal } from '@angular/core';
+import { Router, NavigationEnd, RouterOutlet } from '@angular/router';
 import { isPlatformBrowser, DOCUMENT } from '@angular/common';
 import { Title, Meta } from '@angular/platform-browser';
+import gsap from 'gsap';
 import { Navbar } from './components/navbar/navbar';
 import { Footer } from './components/footer/footer';
 import { Chatbot } from './components/chatbot/chatbot';
-import { routeAnimations } from './animations';
 import { ApiService } from './services/api.service';
+import { MotionService } from './services/motion.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
@@ -14,7 +15,6 @@ import { filter } from 'rxjs';
   selector: 'app-root',
   imports: [RouterOutlet, Navbar, Footer, Chatbot],
   templateUrl: './app.html',
-  animations: [routeAnimations],
 })
 /**
  * Composant racine de l'application.
@@ -49,8 +49,11 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   // PWA Install Prompt
   deferredPrompt: any = null;
   showInstallBanner = false;
+  showPreloader = signal(false);
 
   private destroyRef = inject(DestroyRef);
+  private motion = inject(MotionService);
+  private hasNavigatedOnce = false;
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -74,10 +77,24 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         // Tracking Analytics
         this.apiService.trackView(event.urlAfterRedirects).subscribe();
         
+        // Transition de route GSAP (transform + opacity uniquement)
+        const mainEl = this.document.getElementById('main-content');
+        if (mainEl && !this.motion.prefersReducedMotion() && this.hasNavigatedOnce) {
+          this.ngZone.runOutsideAngular(() => {
+            gsap.fromTo(
+              mainEl,
+              { opacity: 0, y: 12 },
+              { opacity: 1, y: 0, duration: 0.6, ease: this.motion.EASE, clearProps: 'transform' },
+            );
+          });
+        }
+        this.hasNavigatedOnce = true;
+
         // Petit délai pour laisser le temps au DOM de s'injecter
         setTimeout(() => {
           this.initObservers();
           this.setupInteractions(); // Réattache le curseur magnétique aux nouveaux éléments
+          this.motion.refresh();
         }, 150);
       });
     }
@@ -117,6 +134,10 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     const body = this.document.body;
     body.classList.add('js-ready');
 
+    this.motion.initSmoothScroll();
+    this.motion.initScrollProgress(this.document.getElementById('scrollIndicator'));
+    this.runPreloader();
+
     const skipCustomCursor =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(hover: none), (pointer: coarse), (prefers-reduced-motion: reduce)').matches;
@@ -126,6 +147,35 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     }
     this.initObservers();
     this.setupWindowListeners(!skipCustomCursor);
+  }
+
+  private runPreloader() {
+    if (!this.isBrowser || this.hideLayout || this.motion.prefersReducedMotion()) return;
+    this.showPreloader.set(true);
+
+    requestAnimationFrame(() => {
+      const el = this.document.getElementById('sitePreloader');
+      if (!el) {
+        this.showPreloader.set(false);
+        return;
+      }
+      const monogram = el.querySelector('.preloader-monogram');
+      const bar = el.querySelector('.preloader-bar');
+
+      this.ngZone.runOutsideAngular(() => {
+        const tl = gsap.timeline({
+          defaults: { ease: this.motion.EASE },
+          onComplete: () => this.ngZone.run(() => this.showPreloader.set(false)),
+        });
+        if (monogram) {
+          tl.fromTo(monogram, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45 });
+        }
+        if (bar) {
+          tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.45 }, '-=0.25');
+        }
+        tl.to(el, { opacity: 0, duration: 0.45, delay: 0.1 });
+      });
+    });
   }
 
   private magneticX = 0;
@@ -241,37 +291,6 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         revealObs.observe(el);
       }
     });
-
-    // --- INTERSECTION OBSERVER : COMPTEURS DE STATISTIQUES ---
-    const statsSection = this.document.querySelector('.hero-stats');
-    if (statsSection && !statsSection.classList.contains('counted')) {
-      const statsObs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-
-            entry.target.classList.add('counted');
-            entry.target.querySelectorAll('.stat-number').forEach((el) => {
-              const htmlEl = el as HTMLElement;
-              const target = parseInt(htmlEl.dataset['target'] || '0', 10);
-              let n = 0;
-              const step = Math.max(1, Math.ceil(target / 40));
-
-              this.ngZone.runOutsideAngular(() => {
-                const timer = setInterval(() => {
-                  n = Math.min(n + step, target);
-                  htmlEl.textContent = n + '+';
-                  if (n >= target) clearInterval(timer);
-                }, 45);
-              });
-            });
-            statsObs.unobserve(entry.target);
-          });
-        },
-        { threshold: 0.2 },
-      );
-      statsObs.observe(statsSection);
-    }
   }
 
   /**
@@ -279,7 +298,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
    * pour éviter de déclencher le change detection à chaque événement.
    */
   private setupWindowListeners(trackMouse = true) {
-    if (!this.isBrowser) return;
+    if (!this.isBrowser || !trackMouse) return;
 
     if (this.windowAbortController) {
       this.windowAbortController.abort();
@@ -287,27 +306,10 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     this.windowAbortController = new AbortController();
     const { signal } = this.windowAbortController;
 
-    const indicator = this.document.getElementById('scrollIndicator');
-    let scrollTicking = false;
-
     this.ngZone.runOutsideAngular(() => {
-      if (trackMouse) {
-        window.addEventListener('mousemove', (e: MouseEvent) => {
-          this.mx = e.clientX;
-          this.my = e.clientY;
-        }, { passive: true, signal });
-      }
-
-      window.addEventListener('scroll', () => {
-        if (!indicator || scrollTicking) return;
-        scrollTicking = true;
-        requestAnimationFrame(() => {
-          const total = this.document.body.scrollHeight - window.innerHeight;
-          if (total > 0) {
-            indicator.style.transform = `scaleX(${window.scrollY / total})`;
-          }
-          scrollTicking = false;
-        });
+      window.addEventListener('mousemove', (e: MouseEvent) => {
+        this.mx = e.clientX;
+        this.my = e.clientY;
       }, { passive: true, signal });
     });
   }

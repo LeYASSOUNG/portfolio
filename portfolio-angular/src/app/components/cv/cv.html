@@ -23,7 +23,7 @@
     <!-- Sidebar gauche : Photo de profil, Contact, Compétences et Langues -->
     <aside class="cv-sidebar">
       <!-- Profile Photo -->
-      <div class="cv-profile-block reveal">
+      <div class="cv-profile-block" appReveal>
         <div class="cv-avatar-ring float-animation shimmer-wrapper">
           <div class="aurora-halo cv-halo"></div>
           <img
@@ -170,7 +170,7 @@
       <div class="cv-content-divider"></div>
 
       <!-- Profil -->
-      <section class="cv-section reveal">
+      <section class="cv-section" appReveal>
         <div class="cv-section-header">
           <div class="cv-section-icon"><i class="fas fa-user-tie"></i></div>
           <h2>{{ translation.translate('cv.profile_title') }}</h2>
@@ -181,7 +181,7 @@
       </section>
 
       <!-- Formations -->
-      <section class="cv-section reveal">
+      <section class="cv-section" appReveal>
         <div class="cv-section-header">
           <div class="cv-section-icon cv-icon-green"><i class="fas fa-graduation-cap"></i></div>
           <h2>{{ translation.translate('cv.education_title') }}</h2>
@@ -223,7 +223,7 @@
       </section>
 
       <!-- Expériences -->
-      <section class="cv-section reveal">
+      <section class="cv-section" appReveal>
         <div class="cv-section-header">
           <div class="cv-section-icon cv-icon-orange"><i class="fas fa-briefcase"></i></div>
           <h2>{{ translation.translate('cv.exp_title') }}</h2>

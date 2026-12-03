@@ -1,5 +1,6 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RevealDirective } from '../../directives/reveal.directive';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../services/api.service';
 import { TranslationService } from '../../services/translation.service';
@@ -9,7 +10,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 @Component({
   selector: 'app-guestbook',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RevealDirective],
   templateUrl: './guestbook.html',
   styleUrl: './guestbook.css'
 })

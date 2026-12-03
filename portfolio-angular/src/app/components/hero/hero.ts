@@ -1,5 +1,18 @@
-import { Component } from '@angular/core';
+import {
+  Component,
+  AfterViewInit,
+  OnDestroy,
+  ElementRef,
+  NgZone,
+  PLATFORM_ID,
+  Inject,
+  inject,
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TranslationService } from '../../services/translation.service';
+import { MotionService } from '../../services/motion.service';
 
 @Component({
   selector: 'app-hero',
@@ -8,8 +21,115 @@ import { TranslationService } from '../../services/translation.service';
 })
 /**
  * Composant Hero Section
- * La première section visible, présentant le titre principal, les badges et les statistiques.
+ * La première section visible : titre révélé mot par mot, photo en parallaxe,
+ * badge « Disponible » pulsant et compteurs animés.
  */
-export class Hero {
-  constructor(public translation: TranslationService) {}
+export class Hero implements AfterViewInit, OnDestroy {
+  private readonly el: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly ngZone = inject(NgZone);
+  private readonly motion = inject(MotionService);
+  private readonly isBrowser: boolean;
+  private ctx: gsap.Context | null = null;
+
+  constructor(
+    public translation: TranslationService,
+    @Inject(PLATFORM_ID) platformId: Object,
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
+
+  ngAfterViewInit(): void {
+    if (!this.isBrowser) return;
+
+    const host = this.el.nativeElement;
+    const stats = host.querySelectorAll<HTMLElement>('.stat-number');
+
+    // Mode réduit ou environnement de test sans matchMedia : valeurs finales immédiates
+    if (this.motion.prefersReducedMotion() || typeof window.matchMedia !== 'function') {
+      stats.forEach((stat) => {
+        const target = parseInt(stat.dataset['target'] || '0', 10);
+        stat.textContent = `${target}+`;
+      });
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    this.ngZone.runOutsideAngular(() => {
+      this.ctx = gsap.context(() => {
+        // 1. Titre révélé mot par mot avec masque
+        const words = host.querySelectorAll('.hero-word');
+        if (words.length > 0) {
+          gsap.fromTo(
+            words,
+            { yPercent: 110, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: this.motion.DURATION,
+              stagger: this.motion.STAGGER,
+              ease: this.motion.EASE,
+              clearProps: 'transform',
+            },
+          );
+        }
+
+        // 2. Badge « Disponible » qui pulse (transform + opacity)
+        const dot = host.querySelector('.badge-dot');
+        if (dot) {
+          gsap.to(dot, {
+            scale: 1.35,
+            opacity: 0.45,
+            duration: 0.9,
+            repeat: -1,
+            yoyo: true,
+            ease: 'sine.inOut',
+          });
+        }
+
+        // 3. Parallaxe légère sur la photo de profil
+        const imgBox = host.querySelector('.hero-img-container');
+        const section = host.querySelector('.hero-section');
+        if (imgBox && section) {
+          gsap.to(imgBox, {
+            y: -28,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.6,
+            },
+          });
+        }
+
+        // 4. Compteurs de 0 à la valeur finale à l'entrée dans l'écran
+        const statsWrap = host.querySelector('.hero-stats');
+        if (statsWrap && stats.length > 0) {
+          stats.forEach((stat) => {
+            const target = parseInt(stat.dataset['target'] || '0', 10);
+            const counter = { val: 0 };
+            gsap.to(counter, {
+              val: target,
+              duration: 0.85,
+              ease: this.motion.EASE,
+              scrollTrigger: {
+                trigger: statsWrap,
+                start: 'top 90%',
+                once: true,
+              },
+              onUpdate: () => {
+                stat.textContent = `${Math.round(counter.val)}+`;
+              },
+            });
+          });
+        }
+      }, host);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.ctx?.revert();
+    this.ctx = null;
+  }
 }

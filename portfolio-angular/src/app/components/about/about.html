@@ -1,7 +1,7 @@
 <!-- Section À Propos : Présentation détaillée, spécialités, boutons de téléchargement et parcours -->
 <section id="about" class="about-section" aria-labelledby="about-title">
   <div class="container">
-    <div class="section-header reveal">
+    <div class="section-header" appReveal>
       <h2 id="about-title" class="gradient-text">
         <i class="fas fa-user-circle" aria-hidden="true"></i> {{ translation.translate('about.title') }}
       </h2>
@@ -10,7 +10,7 @@
 
     <div class="about-grid">
       <!-- Zone de gauche : Image de profil avec effet de brillance (shimmer) et halo auroral -->
-      <div class="about-img-area reveal" aria-hidden="true">
+      <div class="about-img-area" appReveal aria-hidden="true">
         <div class="about-img-frame glass-card float-animation shimmer-wrapper">
           <div class="aurora-halo about-halo"></div>
           <div class="about-img-glow"></div>
@@ -19,7 +19,7 @@
       </div>
 
       <!-- Zone de droite : Texte de présentation et grille de spécialités -->
-      <div class="about-content reveal">
+      <div class="about-content" appReveal [appRevealDelay]="0.08">
         <h3 class="about-subtitle">{{ translation.translate('about.who') }}</h3>
         <p class="about-text" [innerHTML]="translation.translate('about.desc')"></p>
 
@@ -113,7 +113,7 @@
     }
 
     <!-- Zone de chronologie (Timeline) : Parcours académique et professionnel -->
-    <div class="journey-area reveal">
+    <div class="journey-area" appReveal>
       <h3 class="section-subtitle text-center">{{ translation.translate('about.journey') }}</h3>
       <!-- role="list" + role="listitem" permettent aux lecteurs d'écran de naviguer dans la timeline -->
       <div class="premium-timeline" role="list">

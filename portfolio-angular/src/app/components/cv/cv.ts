@@ -1,5 +1,6 @@
 import { Component, OnInit, AfterViewInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { RevealDirective } from '../../directives/reveal.directive';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 import { environment } from '../../../environments/environment';
@@ -8,7 +9,7 @@ import { DatePipe } from '@angular/common';
 @Component({
   selector: 'app-cv',
   standalone: true,
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, RevealDirective],
   templateUrl: './cv.html',
   styleUrl: './cv.css',
 })

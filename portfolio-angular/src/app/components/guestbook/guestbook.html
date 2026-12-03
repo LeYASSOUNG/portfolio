@@ -1,10 +1,10 @@
 <div class="guestbook-container">
-  <div class="guestbook-header reveal">
+  <div class="guestbook-header" appReveal>
     <h2 class="gradient-text"><i class="fas fa-book-open"></i> Livre d'or</h2>
     <p>Laissez une trace de votre passage ! Connectez-vous avec GitHub pour partager vos impressions.</p>
   </div>
 
-  <div class="guestbook-auth-section reveal" *ngIf="!isAuthenticated()">
+  <div class="guestbook-auth-section" appReveal *ngIf="!isAuthenticated()">
     <div class="glass-card auth-card magnetic">
       <i class="fab fa-github auth-icon"></i>
       <h3>Connexion requise</h3>
@@ -15,7 +15,7 @@
     </div>
   </div>
 
-  <div class="guestbook-compose reveal" *ngIf="isAuthenticated()">
+  <div class="guestbook-compose" appReveal *ngIf="isAuthenticated()">
     <div class="glass-card compose-card">
       <div class="compose-header">
         <span class="user-badge" *ngIf="user()">
@@ -40,7 +40,7 @@
     </div>
   </div>
 
-  <div class="guestbook-entries reveal">
+  <div class="guestbook-entries" appReveal>
     <h3 class="entries-title"><i class="fas fa-comments"></i> Messages récents ({{ entries().length }})</h3>
     
     <div class="entries-grid">

@@ -1,7 +1,7 @@
 <!-- Section Contact : Formulaire de prise de contact et informations de localisation/réseaux -->
 <section id="contact" class="contact-section" aria-labelledby="contact-title">
   <div class="container">
-    <div class="section-header reveal">
+    <div class="section-header" appReveal>
       <h2 id="contact-title" class="gradient-text">
         <i class="fas fa-envelope-open-text" aria-hidden="true"></i> {{ translation.translate('contact.title') }}
       </h2>
@@ -10,7 +10,7 @@
 
     <div class="contact-grid">
       <!-- Formulaire de contact fonctionnel (lié à Formspree via le composant TS) -->
-      <div class="contact-form-area reveal">
+      <div class="contact-form-area" appReveal>
         <form
           id="contactForm"
           (submit)="onSubmitContact($event)"
@@ -101,11 +101,12 @@
             "
           >
             <span>{{
-              isSubmitting ? translation.translate('contact.sending') : translation.translate('contact.send')
+              isSubmitting ? translation.translate('contact.sending') : (isSent() ? translation.translate('contact.success') : translation.translate('contact.send'))
             }}</span>
             <i
               class="fas"
-              [class.fa-paper-plane]="!isSubmitting"
+              [class.fa-paper-plane]="!isSubmitting && !isSent()"
+              [class.fa-check]="!isSubmitting && isSent()"
               [class.fa-spinner]="isSubmitting"
               [class.fa-spin]="isSubmitting"
               aria-hidden="true"
@@ -115,7 +116,7 @@
       </div>
 
       <!-- Carte d'informations (Adresse, Email, Téléphone, Réseaux Sociaux) -->
-      <div class="contact-card area reveal">
+      <div class="contact-card area" appReveal [appRevealDelay]="0.08">
         <div class="glass-card contact-info-inner">
           <h3 class="contact-subtitle">{{ translation.translate('contact.details') }}</h3>
           <address class="contact-items-list">
