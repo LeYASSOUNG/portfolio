@@ -3391,42 +3391,6 @@ section {
 
 /* End of Animations */
 
-/* Auto-stagger for grid children */
-.projects-grid > .reveal:nth-child(1) {
-  transition-delay: 0.1s;
-}
-
-.projects-grid > .reveal:nth-child(2) {
-  transition-delay: 0.2s;
-}
-
-.projects-grid > .reveal:nth-child(3) {
-  transition-delay: 0.3s;
-}
-
-.projects-grid > .reveal:nth-child(4) {
-  transition-delay: 0.4s;
-}
-
-.skills-grid > .reveal:nth-child(1) {
-  transition-delay: 0.1s;
-}
-
-.skills-grid > .reveal:nth-child(2) {
-  transition-delay: 0.2s;
-}
-
-.tech-grid > .reveal {
-  transition-duration: 0.5s;
-}
-
-.tech-grid > .reveal:nth-child(n) {
-  transition-delay: calc(0.05s * var(--i, 1));
-}
-
-/* ── Scroll Reveal System ────────────────────────────────────── */
-/* Defined at the end of the file to ensure proper hierarchy */
-
 /* ── Custom cursor ───────────────────────────────────────────── */
 .cursor {
   position: fixed;
@@ -3525,35 +3489,6 @@ section {
     width: 44px;
     height: 44px;
     font-size: 1rem;
-  }
-}
-
-/* ── Reveal Logic Correction ─────────────────────────────────── */
-.reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition:
-    opacity 0.8s var(--ease),
-    transform 0.8s var(--ease);
-  will-change: opacity, transform;
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Fallback for no-js or issues */
-.no-js .reveal {
-  opacity: 1;
-  transform: none;
-}
-
-@media (max-width: 1024px) {
-  .reveal {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
 }
 

@@ -251,6 +251,30 @@ body.light-theme .site-preloader {
   display: inline-block;
 }
 
+/* Anti-flash au prerender : masqué uniquement quand JS est actif sur <html> */
+html.js [appReveal]:not([data-revealed='true']) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+html.js [appReveal='children']:not([data-revealed='true']) {
+  opacity: 1;
+  transform: none;
+}
+
+html.js [appReveal='children']:not([data-revealed='true']) > * {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [appReveal],
+  html.js [appReveal='children'] > * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* Fix mesh background to not be too dark */
 body.light-theme #mesh-gradient .mesh-ball {
   opacity: 0.3;

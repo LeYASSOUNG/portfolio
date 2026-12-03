@@ -79,20 +79,24 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         
         // Transition de route GSAP (transform + opacity uniquement)
         const mainEl = this.document.getElementById('main-content');
-        if (mainEl && !this.motion.prefersReducedMotion() && this.hasNavigatedOnce) {
-          this.ngZone.runOutsideAngular(() => {
-            gsap.fromTo(
-              mainEl,
-              { opacity: 0, y: 12 },
-              { opacity: 1, y: 0, duration: 0.6, ease: this.motion.EASE, clearProps: 'transform' },
-            );
-          });
+        if (this.hasNavigatedOnce) {
+          if (!event.urlAfterRedirects.includes('#')) {
+            this.motion.scrollToTop();
+          }
+          if (mainEl && !this.motion.prefersReducedMotion()) {
+            this.ngZone.runOutsideAngular(() => {
+              gsap.fromTo(
+                mainEl,
+                { opacity: 0, y: 12 },
+                { opacity: 1, y: 0, duration: 0.6, ease: this.motion.EASE, clearProps: 'transform' },
+              );
+            });
+          }
         }
         this.hasNavigatedOnce = true;
 
         // Petit délai pour laisser le temps au DOM de s'injecter
         setTimeout(() => {
-          this.initObservers();
           this.setupInteractions(); // Réattache le curseur magnétique aux nouveaux éléments
           this.motion.refresh();
         }, 150);
@@ -145,7 +149,6 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       this.initCursor();
       this.setupInteractions();
     }
-    this.initObservers();
     this.setupWindowListeners(!skipCustomCursor);
   }
 
@@ -271,44 +274,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   }
 
   /**
-   * Retourne l'état de l'animation basé sur la route active.
-   * Utilisé dans le template pour déclencher les transitions.
-   */
-  prepareRoute(outlet: RouterOutlet) {
-    return outlet && outlet.activatedRouteData && outlet.activatedRouteData['animation'];
-  }
-
-  /**
-   * Initialise les IntersectionObservers pour animer les éléments lorsqu'ils deviennent visibles.
-   */
-  private initObservers() {
-    if (!this.isBrowser) return;
-
-    // --- INTERSECTION OBSERVER : ANIMATIONS D'APPARITION (REVEAL) ---
-    const revealObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('visible');
-            revealObs.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.05 },
-    );
-
-    this.document.querySelectorAll('.reveal:not(.visible)').forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight) {
-        el.classList.add('visible');
-      } else {
-        revealObs.observe(el);
-      }
-    });
-  }
-
-  /**
-   * Enregistre les listeners haute fréquence (mousemove, scroll) en dehors de NgZone
+   * Enregistre les listeners haute fréquence (mousemove) en dehors de NgZone
    * pour éviter de déclencher le change detection à chaque événement.
    */
   private setupWindowListeners(trackMouse = true) {

@@ -26,11 +26,11 @@ describe('MotionService', () => {
   });
 
   afterEach(() => {
-    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('expose la signature de mouvement cohérente', () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
       matches: query.includes('prefers-reduced-motion'),
       media: query,
       onchange: null,
@@ -54,7 +54,7 @@ describe('MotionService', () => {
   });
 
   it('crée Lenis avec initSmoothScroll() et le détruit proprement dans ngOnDestroy()', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
       matches: false,
       media: query,
       onchange: null,
@@ -64,14 +64,6 @@ describe('MotionService', () => {
       removeEventListener: () => {},
       dispatchEvent: () => false,
     }));
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe = vi.fn();
-        unobserve = vi.fn();
-        disconnect = vi.fn();
-      },
-    );
 
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
