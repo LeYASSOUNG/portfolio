@@ -1,8 +1,21 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ElementRef,
+  NgZone,
+  PLATFORM_ID,
+  Inject,
+  inject,
+  signal,
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
+import { MotionService } from '../../services/motion.service';
 
 @Component({
   selector: 'app-company',
@@ -11,20 +24,83 @@ import { ApiService } from '../../services/api.service';
   templateUrl: './company.html',
   styleUrl: './company.css',
 })
-export class Company implements OnInit {
+export class Company implements OnInit, OnDestroy {
   experiences = signal<any[]>([]);
   settings = signal<any>({});
   services = signal<any[]>([]);
   testimonials = signal<any[]>([]);
 
+  private readonly el: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly ngZone = inject(NgZone);
+  private readonly motion = inject(MotionService);
+  private readonly isBrowser: boolean;
+  private ctx: gsap.Context | null = null;
+
   constructor(
     public translation: TranslationService,
-    private apiService: ApiService
-  ) { }
+    private apiService: ApiService,
+    @Inject(PLATFORM_ID) platformId: Object,
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.apiService.getSettings().subscribe((data) => this.settings.set(data));
-    this.apiService.getCompanyServices().subscribe((data) => this.services.set(data));
-    this.apiService.getTestimonials().subscribe((data) => this.testimonials.set(data));
+    this.apiService.getCompanyServices().subscribe((data) => {
+      this.services.set(data);
+      if (this.isBrowser && data.length > 0) {
+        requestAnimationFrame(() => {
+          this.animateServices();
+          this.motion.refresh();
+        });
+      }
+    });
+    this.apiService.getTestimonials().subscribe((data) => {
+      this.testimonials.set(data);
+      if (this.isBrowser) {
+        requestAnimationFrame(() => this.motion.refresh());
+      }
+    });
+  }
+
+  private animateServices(): void {
+    if (this.motion.prefersReducedMotion() || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const host = this.el.nativeElement;
+    const grid = host.querySelector('.company-services-grid');
+    const cards = grid ? (Array.from(grid.children) as HTMLElement[]) : [];
+    if (!grid || cards.length === 0) return;
+
+    this.ctx?.revert();
+    gsap.registerPlugin(ScrollTrigger);
+
+    this.ngZone.runOutsideAngular(() => {
+      this.ctx = gsap.context(() => {
+        gsap.fromTo(
+          cards,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: this.motion.DURATION,
+            stagger: this.motion.STAGGER,
+            ease: this.motion.EASE,
+            clearProps: 'transform',
+            scrollTrigger: {
+              trigger: grid,
+              start: 'top 88%',
+              once: true,
+            },
+          },
+        );
+      }, host);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.ctx?.revert();
+    this.ctx = null;
   }
 }

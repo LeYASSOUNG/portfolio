@@ -18,6 +18,7 @@ export class MotionService implements OnDestroy {
   private lenis: Lenis | null = null;
   private tickerCallback: ((time: number) => void) | null = null;
   private scrollProgressTrigger: ScrollTrigger | null = null;
+  private anchorAbortController: AbortController | null = null;
   private initialized = false;
 
   constructor(
@@ -68,6 +69,24 @@ export class MotionService implements OnDestroy {
       };
       gsap.ticker.add(this.tickerCallback);
       gsap.ticker.lagSmoothing(0);
+
+      this.anchorAbortController?.abort();
+      this.anchorAbortController = new AbortController();
+      this.document.addEventListener(
+        'click',
+        (event: MouseEvent) => {
+          const anchor = (event.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null;
+          if (!anchor) return;
+          const hash = anchor.getAttribute('href');
+          if (!hash || hash === '#') return;
+          const target = this.document.querySelector(hash) as HTMLElement | null;
+          if (!target) return;
+
+          event.preventDefault();
+          this.lenis?.scrollTo(target, { offset: -70 });
+        },
+        { signal: this.anchorAbortController.signal },
+      );
     });
   }
 
@@ -115,6 +134,8 @@ export class MotionService implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.anchorAbortController?.abort();
+    this.anchorAbortController = null;
     this.scrollProgressTrigger?.kill();
     this.scrollProgressTrigger = null;
 

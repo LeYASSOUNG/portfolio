@@ -20,7 +20,7 @@
     </div>
 
     <!-- Grille des Services Proposés -->
-    <div class="company-services-grid" appReveal="children" role="list">
+    <div class="company-services-grid" role="list">
       @if (services().length > 0) {
         @for (svc of services(); track svc.id) {
           <div class="service-glass-card glass-card magnetic" role="listitem">
