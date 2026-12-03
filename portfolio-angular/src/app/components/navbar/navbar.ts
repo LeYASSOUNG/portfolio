@@ -4,6 +4,7 @@ import { TranslationService } from '../../services/translation.service';
 import { PwaInstallService } from '../../services/pwa-install.service';
 import { EasterEggService } from '../../services/easter-egg.service';
 import { ThemeService } from '../../services/theme.service';
+import { MotionService } from '../../services/motion.service';
 
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 
@@ -30,6 +31,7 @@ export class Navbar {
   public themeService = inject(ThemeService);
   private easterEgg = inject(EasterEggService);
   private router = inject(Router);
+  private motion = inject(MotionService);
 
   get isDarkTheme(): boolean {
     return this.themeService.isDarkTheme();
@@ -38,11 +40,17 @@ export class Navbar {
   /** Ouvre ou ferme le menu de la version mobile (Hamburger) */
   toggleMenu() {
     this.isMenuOpen = !this.isMenuOpen;
+    if (this.isMenuOpen) {
+      this.motion.lock();
+    } else {
+      this.motion.unlock();
+    }
   }
 
   /** Ferme explicitement le menu mobile (utile lors du clic sur un lien) */
   closeMenu() {
     this.isMenuOpen = false;
+    this.motion.unlock();
   }
 
   /** Définit la section courante et scrolle vers elle avec l'offset navbar */

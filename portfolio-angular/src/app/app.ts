@@ -160,11 +160,13 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     }
 
     this.showPreloader.set(true);
+    this.motion.lock();
 
     requestAnimationFrame(() => {
       const el = this.document.getElementById('sitePreloader');
       if (!el) {
         this.showPreloader.set(false);
+        this.motion.unlock();
         return;
       }
       const monogram = el.querySelector('.preloader-monogram');
@@ -173,7 +175,11 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       this.ngZone.runOutsideAngular(() => {
         const tl = gsap.timeline({
           defaults: { ease: this.motion.EASE },
-          onComplete: () => this.ngZone.run(() => this.showPreloader.set(false)),
+          onComplete: () =>
+            this.ngZone.run(() => {
+              this.showPreloader.set(false);
+              this.motion.unlock();
+            }),
         });
         if (monogram) {
           tl.fromTo(monogram, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45 });

@@ -19,6 +19,8 @@ export class MotionService implements OnDestroy {
   private tickerCallback: ((time: number) => void) | null = null;
   private scrollProgressTrigger: ScrollTrigger | null = null;
   private anchorAbortController: AbortController | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+  private resizeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
   private initialized = false;
 
   constructor(
@@ -30,7 +32,7 @@ export class MotionService implements OnDestroy {
   ) {
     this.isBrowser = isPlatformBrowser(platformId);
 
-    if (this.isBrowser && typeof window.matchMedia === 'function') {
+    if (this.isBrowser) {
       gsap.registerPlugin(ScrollTrigger);
 
       // Rafraîchir ScrollTrigger après chaque changement de thème ou de langue
@@ -52,7 +54,9 @@ export class MotionService implements OnDestroy {
   }
 
   initSmoothScroll(): void {
-    if (!this.isBrowser || this.initialized || this.prefersReducedMotion() || typeof ResizeObserver === 'undefined') return;
+    if (!this.isBrowser || this.initialized || this.prefersReducedMotion() || typeof ResizeObserver === 'undefined') {
+      return;
+    }
     this.initialized = true;
 
     this.ngZone.runOutsideAngular(() => {
@@ -70,16 +74,26 @@ export class MotionService implements OnDestroy {
       gsap.ticker.add(this.tickerCallback);
       gsap.ticker.lagSmoothing(0);
 
+      // Navigation douce sur les ancres internes (clic gauche simple uniquement)
       this.anchorAbortController?.abort();
       this.anchorAbortController = new AbortController();
       this.document.addEventListener(
         'click',
         (event: MouseEvent) => {
+          if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+          }
           const anchor = (event.target as HTMLElement | null)?.closest('a[href^="#"]') as HTMLAnchorElement | null;
           if (!anchor) return;
           const hash = anchor.getAttribute('href');
           if (!hash || hash === '#') return;
-          const target = this.document.querySelector(hash) as HTMLElement | null;
+
+          let target: HTMLElement | null = null;
+          try {
+            target = this.document.querySelector(hash) as HTMLElement | null;
+          } catch {
+            return;
+          }
           if (!target) return;
 
           event.preventDefault();
@@ -87,7 +101,29 @@ export class MotionService implements OnDestroy {
         },
         { signal: this.anchorAbortController.signal },
       );
+
+      // Recalcule les déclencheurs quand la hauteur de la page change (API, images)
+      if (this.document.body) {
+        this.resizeObserver = new ResizeObserver(() => {
+          if (this.resizeDebounceTimer !== null) {
+            clearTimeout(this.resizeDebounceTimer);
+          }
+          this.resizeDebounceTimer = setTimeout(() => {
+            this.resizeDebounceTimer = null;
+            this.refresh();
+          }, 200);
+        });
+        this.resizeObserver.observe(this.document.body);
+      }
     });
+  }
+
+  lock(): void {
+    this.lenis?.stop();
+  }
+
+  unlock(): void {
+    this.lenis?.start();
   }
 
   initScrollProgress(el: HTMLElement | null): void {
@@ -134,8 +170,16 @@ export class MotionService implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.resizeDebounceTimer !== null) {
+      clearTimeout(this.resizeDebounceTimer);
+      this.resizeDebounceTimer = null;
+    }
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+
     this.anchorAbortController?.abort();
     this.anchorAbortController = null;
+
     this.scrollProgressTrigger?.kill();
     this.scrollProgressTrigger = null;
 
