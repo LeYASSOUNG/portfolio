@@ -12,6 +12,7 @@ import { MotionService } from '../../services/motion.service';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { TiltDirective } from '../../directives/tilt.directive';
 import { ScrambleDirective } from '../../directives/scramble.directive';
+import { ScrollSkewDirective } from '../../directives/scroll-skew.directive';
 
 interface Project {
   id: string;
@@ -29,7 +30,7 @@ interface Project {
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective],
+  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective, ScrollSkewDirective],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
 })
@@ -41,8 +42,6 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
   private readonly motion = inject(MotionService);
   private ctx: gsap.Context | null = null;
   private autoScrollInterval: any;
-  private unsubscribeVelocity: (() => void) | null = null;
-  private skewResetTimer: ReturnType<typeof setTimeout> | null = null;
 
   loadError = signal(false);
 
@@ -210,22 +209,6 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
     if (isPlatformBrowser(this.platformId)) {
       this.scheduleSwipers();
       this.initMobileAutoScroll();
-
-      if (!this.motion.prefersReducedMotion() && !this.motion.isTouchDevice()) {
-        this.unsubscribeVelocity = this.motion.onScrollVelocity((velocity) => {
-          const skew = Math.max(-2, Math.min(2, velocity * 0.12));
-          const images = this.host.nativeElement.querySelectorAll('.project-image');
-          if (images.length === 0) return;
-
-          this.ngZone.runOutsideAngular(() => {
-            gsap.to(images, { skewY: skew, duration: 0.25, ease: this.motion.EASE, overwrite: 'auto' });
-            if (this.skewResetTimer) clearTimeout(this.skewResetTimer);
-            this.skewResetTimer = setTimeout(() => {
-              gsap.to(images, { skewY: 0, duration: 0.4, ease: this.motion.EASE, overwrite: 'auto' });
-            }, 120);
-          });
-        });
-      }
     }
   }
 
@@ -234,9 +217,6 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy() {
     clearTimeout(this.swiperTimer);
     clearTimeout(this.autoScrollStart);
-    if (this.skewResetTimer) clearTimeout(this.skewResetTimer);
-    this.unsubscribeVelocity?.();
-    this.unsubscribeVelocity = null;
     this.ctx?.revert();
     this.ctx = null;
     this.destroySwipers();

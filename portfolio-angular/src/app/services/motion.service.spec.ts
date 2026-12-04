@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
 import type Lenis from 'lenis';
+import gsap from 'gsap';
 import { MotionService, LENIS_FACTORY } from './motion.service';
 
 const lenisMockInstance = {
@@ -123,6 +124,78 @@ describe('MotionService', () => {
     motion.ngOnDestroy();
     expect(disconnect).toHaveBeenCalledTimes(1);
     expect(() => motion.ngOnDestroy()).not.toThrow();
+  });
+
+  it('notifie onScrollVelocity via lenis.on, gère le désabonnement et vide à la destruction', () => {
+    matchMediaSpy = mockMatchMedia(false);
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+
+    const motion = TestBed.inject(MotionService);
+    motion.initSmoothScroll();
+
+    const scrollCall = lenisMockInstance.on.mock.calls.find((c) => c[0] === 'scroll');
+    expect(scrollCall).toBeDefined();
+    const scrollCb = scrollCall![1] as (e: { velocity?: number }) => void;
+
+    const listener = vi.fn();
+    const unsubscribe = motion.onScrollVelocity(listener);
+
+    scrollCb({ velocity: 12 });
+    expect(listener).toHaveBeenCalledWith(12);
+
+    unsubscribe();
+    scrollCb({ velocity: 20 });
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    const listener2 = vi.fn();
+    motion.onScrollVelocity(listener2);
+    motion.ngOnDestroy();
+    scrollCb({ velocity: 30 });
+    expect(listener2).not.toHaveBeenCalled();
+  });
+
+  it('détecte les écrans tactiles via isTouchDevice() quand hover: none correspond', () => {
+    matchMediaSpy = vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+      matches: query.includes('hover: none'),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+
+    const motion = TestBed.inject(MotionService);
+    expect(motion.isTouchDevice()).toBe(true);
+  });
+
+  it('met globalTimeline en pause quand document.hidden passe à true et relance à false', () => {
+    matchMediaSpy = mockMatchMedia(false);
+    const pauseSpy = vi.spyOn(gsap.globalTimeline, 'pause');
+    const resumeSpy = vi.spyOn(gsap.globalTimeline, 'resume');
+    const originalHidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+
+    const motion = TestBed.inject(MotionService);
+
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(pauseSpy).toHaveBeenCalledTimes(1);
+
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(resumeSpy).toHaveBeenCalledTimes(1);
+
+    if (originalHidden) {
+      Object.defineProperty(Document.prototype, 'hidden', originalHidden);
+    } else {
+      delete (document as unknown as { hidden?: boolean }).hidden;
+    }
+    motion.ngOnDestroy();
   });
 
   it('ne touche pas à window/document côté serveur (SSR)', () => {
