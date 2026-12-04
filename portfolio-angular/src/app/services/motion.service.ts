@@ -293,6 +293,9 @@ export class MotionService implements OnDestroy {
 
     if (this.isBrowser) {
       this.document.documentElement.classList.remove('no-scroll');
+      if (gsap.globalTimeline.paused()) {
+        gsap.globalTimeline.resume();
+      }
     }
   }
 }

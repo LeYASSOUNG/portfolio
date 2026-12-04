@@ -178,7 +178,6 @@ describe('MotionService', () => {
     matchMediaSpy = mockMatchMedia(false);
     const pauseSpy = vi.spyOn(gsap.globalTimeline, 'pause');
     const resumeSpy = vi.spyOn(gsap.globalTimeline, 'resume');
-    const originalHidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
 
     const motion = TestBed.inject(MotionService);
 
@@ -190,11 +189,9 @@ describe('MotionService', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     expect(resumeSpy).toHaveBeenCalledTimes(1);
 
-    if (originalHidden) {
-      Object.defineProperty(Document.prototype, 'hidden', originalHidden);
-    } else {
-      delete (document as unknown as { hidden?: boolean }).hidden;
-    }
+    delete (document as unknown as { hidden?: boolean }).hidden;
+    pauseSpy.mockRestore();
+    resumeSpy.mockRestore();
     motion.ngOnDestroy();
   });
 
