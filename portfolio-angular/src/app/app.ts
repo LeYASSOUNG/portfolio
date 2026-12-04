@@ -138,6 +138,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     const body = this.document.body;
     body.classList.add('js-ready');
 
+    this.motion.observePageHeight();
     this.motion.initSmoothScroll();
     this.motion.initScrollProgress(this.document.getElementById('scrollIndicator'));
     this.runPreloader();

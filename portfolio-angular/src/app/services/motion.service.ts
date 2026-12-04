@@ -1,10 +1,18 @@
-import { Injectable, Inject, PLATFORM_ID, NgZone, OnDestroy, effect } from '@angular/core';
+import { Injectable, Inject, InjectionToken, PLATFORM_ID, NgZone, OnDestroy, effect, inject } from '@angular/core';
 import { isPlatformBrowser, DOCUMENT } from '@angular/common';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { ThemeService } from './theme.service';
 import { TranslationService } from './translation.service';
+
+type LenisOptions = ConstructorParameters<typeof Lenis>[0];
+
+/** Fabrique de Lenis (remplaçable dans les tests, sans dépendre d'un mock de module). */
+export const LENIS_FACTORY = new InjectionToken<(options: LenisOptions) => Lenis>('LENIS_FACTORY', {
+  providedIn: 'root',
+  factory: () => (options: LenisOptions) => new Lenis(options),
+});
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +22,7 @@ export class MotionService implements OnDestroy {
   readonly DURATION = 0.75;
   readonly STAGGER = 0.08;
 
+  private readonly createLenis = inject(LENIS_FACTORY);
   private readonly isBrowser: boolean;
   private lenis: Lenis | null = null;
   private tickerCallback: ((time: number) => void) | null = null;
@@ -60,7 +69,7 @@ export class MotionService implements OnDestroy {
     this.initialized = true;
 
     this.ngZone.runOutsideAngular(() => {
-      this.lenis = new Lenis({
+      this.lenis = this.createLenis({
         duration: 1.05,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
@@ -97,33 +106,82 @@ export class MotionService implements OnDestroy {
           if (!target) return;
 
           event.preventDefault();
-          this.lenis?.scrollTo(target, { offset: -70 });
+          this.scrollTo(target);
         },
         { signal: this.anchorAbortController.signal },
       );
-
-      // Recalcule les déclencheurs quand la hauteur de la page change (API, images)
-      if (this.document.body) {
-        this.resizeObserver = new ResizeObserver(() => {
-          if (this.resizeDebounceTimer !== null) {
-            clearTimeout(this.resizeDebounceTimer);
-          }
-          this.resizeDebounceTimer = setTimeout(() => {
-            this.resizeDebounceTimer = null;
-            this.refresh();
-          }, 200);
-        });
-        this.resizeObserver.observe(this.document.body);
-      }
     });
   }
 
+  /**
+   * Observe la hauteur de la page (debounce 200 ms) et recalcule les déclencheurs
+   * ScrollTrigger. Actif même avec prefers-reduced-motion. Idempotent.
+   */
+  observePageHeight(): void {
+    if (!this.isBrowser || this.resizeObserver || typeof ResizeObserver === 'undefined' || !this.document.body) {
+      return;
+    }
+
+    this.ngZone.runOutsideAngular(() => {
+      this.resizeObserver = new ResizeObserver(() => {
+        if (this.resizeDebounceTimer !== null) {
+          clearTimeout(this.resizeDebounceTimer);
+        }
+        this.resizeDebounceTimer = setTimeout(() => {
+          this.resizeDebounceTimer = null;
+          this.refresh();
+        }, 200);
+      });
+      this.resizeObserver.observe(this.document.body);
+    });
+  }
+
+  /** Bloque le scroll (Lenis + classe no-scroll sur <html>, valable aussi en reduced-motion). */
   lock(): void {
     this.lenis?.stop();
+    if (this.isBrowser) {
+      this.document.documentElement.classList.add('no-scroll');
+    }
   }
 
   unlock(): void {
     this.lenis?.start();
+    if (this.isBrowser) {
+      this.document.documentElement.classList.remove('no-scroll');
+    }
+  }
+
+  /** Défile vers une cible (Lenis si actif, sinon scroll natif). */
+  scrollTo(target: HTMLElement | string | number, offset = -70): void {
+    if (!this.isBrowser) return;
+
+    if (this.lenis) {
+      this.lenis.scrollTo(target, { offset });
+      return;
+    }
+
+    let top: number | null = null;
+    if (typeof target === 'number') {
+      top = target + offset;
+    } else {
+      let el: HTMLElement | null = null;
+      if (typeof target === 'string') {
+        try {
+          el = this.document.querySelector(target) as HTMLElement | null;
+        } catch {
+          el = null;
+        }
+      } else {
+        el = target;
+      }
+      if (el) {
+        top = el.getBoundingClientRect().top + window.scrollY + offset;
+      }
+    }
+
+    if (top !== null) {
+      window.scrollTo({ top: Math.max(0, top), behavior: this.prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
   }
 
   initScrollProgress(el: HTMLElement | null): void {
@@ -190,5 +248,9 @@ export class MotionService implements OnDestroy {
     this.lenis?.destroy();
     this.lenis = null;
     this.initialized = false;
+
+    if (this.isBrowser) {
+      this.document.documentElement.classList.remove('no-scroll');
+    }
   }
 }

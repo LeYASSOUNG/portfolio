@@ -240,6 +240,12 @@ body.light-theme .site-preloader {
   background: var(--grad-aurora, linear-gradient(90deg, var(--primary, #6c63ff), var(--accent-cyan, #06b6d4)));
 }
 
+/* Scroll verrouillé (préloader, menu mobile) : fonctionne aussi en reduced-motion */
+html.no-scroll,
+html.no-scroll body {
+  overflow: hidden;
+}
+
 /* Masque mot par mot pour le titre Hero */
 .hero-word-mask {
   display: inline-block;

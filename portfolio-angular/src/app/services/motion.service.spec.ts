@@ -2,9 +2,9 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { MotionService } from './motion.service';
-import Lenis from 'lenis';
+import { describe, it, expect, beforeEach, afterEach, vi, type MockInstance } from 'vitest';
+import type Lenis from 'lenis';
+import { MotionService, LENIS_FACTORY } from './motion.service';
 
 const lenisMockInstance = {
   on: vi.fn(),
@@ -15,36 +15,41 @@ const lenisMockInstance = {
   destroy: vi.fn(),
 };
 
-vi.mock('lenis', () => ({
-  default: vi.fn(function () {
-    return lenisMockInstance;
-  }),
-}));
+const lenisFactory = vi.fn(() => lenisMockInstance as unknown as Lenis);
+
+function mockMatchMedia(reduced: boolean): MockInstance {
+  return vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+    matches: reduced && query.includes('prefers-reduced-motion'),
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }));
+}
 
 describe('MotionService', () => {
+  let matchMediaSpy: MockInstance | null = null;
+  const originalResizeObserver = globalThis.ResizeObserver;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: LENIS_FACTORY, useValue: lenisFactory }],
+    });
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
+    matchMediaSpy?.mockRestore();
+    matchMediaSpy = null;
+    globalThis.ResizeObserver = originalResizeObserver;
+    document.documentElement.classList.remove('no-scroll');
   });
 
   it('expose la signature de mouvement cohérente', () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
-      matches: query.includes('prefers-reduced-motion'),
-      media: query,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }));
-
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    });
+    matchMediaSpy = mockMatchMedia(true);
 
     const motion = TestBed.inject(MotionService);
     expect(motion.EASE).toBe('power3.out');
@@ -55,30 +60,27 @@ describe('MotionService', () => {
   });
 
   it('crée Lenis avec initSmoothScroll() et le détruit proprement dans ngOnDestroy()', () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false,
-    }));
-
-    TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
-    });
+    matchMediaSpy = mockMatchMedia(false);
+    globalThis.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
 
     const motion = TestBed.inject(MotionService);
 
     motion.initSmoothScroll();
-    expect(Lenis).toHaveBeenCalledTimes(1);
+    expect(lenisFactory).toHaveBeenCalledTimes(1);
 
     motion.lock();
     expect(lenisMockInstance.stop).toHaveBeenCalledTimes(1);
+    expect(document.documentElement.classList.contains('no-scroll')).toBe(true);
     motion.unlock();
     expect(lenisMockInstance.start).toHaveBeenCalledTimes(1);
+    expect(document.documentElement.classList.contains('no-scroll')).toBe(false);
+
+    motion.scrollTo(120);
+    expect(lenisMockInstance.scrollTo).toHaveBeenCalledWith(120, { offset: -70 });
 
     // Idempotence de ngOnDestroy()
     motion.ngOnDestroy();
@@ -86,10 +88,47 @@ describe('MotionService', () => {
     expect(() => motion.ngOnDestroy()).not.toThrow();
   });
 
+  it('lock()/unlock() posent la classe no-scroll même en reduced-motion (sans Lenis)', () => {
+    matchMediaSpy = mockMatchMedia(true);
+
+    const motion = TestBed.inject(MotionService);
+    motion.initSmoothScroll();
+    expect(lenisFactory).not.toHaveBeenCalled();
+
+    motion.lock();
+    expect(document.documentElement.classList.contains('no-scroll')).toBe(true);
+    motion.unlock();
+    expect(document.documentElement.classList.contains('no-scroll')).toBe(false);
+  });
+
+  it('observePageHeight() fonctionne en reduced-motion, est idempotent et se déconnecte', () => {
+    matchMediaSpy = mockMatchMedia(true);
+
+    const disconnect = vi.fn();
+    const observe = vi.fn();
+    const Observer = vi.fn(function () {
+      return { observe, unobserve: vi.fn(), disconnect };
+    });
+    globalThis.ResizeObserver = Observer as unknown as typeof ResizeObserver;
+
+    const motion = TestBed.inject(MotionService);
+    motion.observePageHeight();
+    motion.observePageHeight();
+
+    expect(Observer).toHaveBeenCalledTimes(1);
+    expect(observe).toHaveBeenCalledWith(document.body);
+
+    motion.ngOnDestroy();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(() => motion.ngOnDestroy()).not.toThrow();
+  });
+
   it('ne touche pas à window/document côté serveur (SSR)', () => {
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
+        { provide: LENIS_FACTORY, useValue: lenisFactory },
         provideHttpClient(),
         provideHttpClientTesting(),
       ],
@@ -99,10 +138,14 @@ describe('MotionService', () => {
 
     expect(motion.prefersReducedMotion()).toBe(false);
     expect(() => motion.initSmoothScroll()).not.toThrow();
+    expect(() => motion.observePageHeight()).not.toThrow();
     expect(() => motion.initScrollProgress(null)).not.toThrow();
+    expect(() => motion.lock()).not.toThrow();
+    expect(() => motion.unlock()).not.toThrow();
+    expect(() => motion.scrollTo(100)).not.toThrow();
     expect(() => motion.scrollToTop()).not.toThrow();
     expect(() => motion.refresh()).not.toThrow();
     expect(() => motion.ngOnDestroy()).not.toThrow();
-    expect(Lenis).not.toHaveBeenCalled();
+    expect(lenisFactory).not.toHaveBeenCalled();
   });
 });

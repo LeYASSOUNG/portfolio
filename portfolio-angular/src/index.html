@@ -2,6 +2,23 @@
 <html lang="fr" class="dark">
   <head>
     <meta charset="utf-8" />
+    <!-- Init avant le premier rendu : classe "js" (états initiaux d'animation) et thème
+         enregistré (dark par défaut) pour éviter tout flash après le prerender -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        var saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch (e) {}
+        if (saved === 'light') {
+          root.classList.remove('dark');
+        } else {
+          root.classList.add('dark');
+        }
+      })();
+    </script>
     <title>Diarrassouba | Développeur Full Stack</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -78,18 +95,6 @@
     <link rel="manifest" href="manifest.webmanifest" />
   </head>
   <body>
-    <!-- Theme init: apply saved theme before Angular renders to avoid flash -->
-    <script>
-      (function() {
-        document.documentElement.classList.add('js');
-        var saved = localStorage.getItem('theme');
-        if (saved === 'light') {
-          document.documentElement.classList.remove('dark');
-        } else {
-          document.documentElement.classList.add('dark');
-        }
-      })();
-    </script>
     <!-- Skip Link : Premier élément focusable, permet aux utilisateurs de clavier
        de sauter directement au contenu principal en évitant la navbar -->
     <a href="#main-content" class="skip-link">Aller au contenu principal</a>
