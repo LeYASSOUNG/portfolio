@@ -13,10 +13,13 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TranslationService } from '../../services/translation.service';
 import { MotionService } from '../../services/motion.service';
+import { FloatDirective } from '../../directives/float.directive';
+import { ScrambleDirective } from '../../directives/scramble.directive';
+import { MagneticDirective } from '../../directives/magnetic.directive';
 
 @Component({
   selector: 'app-hero',
-  imports: [],
+  imports: [FloatDirective, ScrambleDirective, MagneticDirective],
   templateUrl: './hero.html',
 })
 /**
@@ -30,6 +33,7 @@ export class Hero implements AfterViewInit, OnDestroy {
   private readonly motion = inject(MotionService);
   private readonly isBrowser: boolean;
   private ctx: gsap.Context | null = null;
+  private auroraObserver: IntersectionObserver | null = null;
 
   constructor(
     public translation: TranslationService,
@@ -88,9 +92,39 @@ export class Hero implements AfterViewInit, OnDestroy {
           });
         }
 
+        // 2b. Aurore de fond (3 halos radial-gradient sans blur, en pause hors écran)
+        const auroraTweens: gsap.core.Tween[] = [];
+        const halos = host.querySelectorAll<HTMLElement>('.aurora-halo');
+        halos.forEach((halo, idx) => {
+          const dir = idx % 2 === 0 ? 1 : -1;
+          auroraTweens.push(
+            gsap.to(halo, {
+              x: 36 * dir,
+              y: -28 * dir,
+              scale: 1.08,
+              opacity: 0.34,
+              duration: 8 + idx * 1.5,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+            }),
+          );
+        });
+
+        const section = host.querySelector('.hero-section');
+        if (section && auroraTweens.length > 0 && typeof IntersectionObserver !== 'undefined') {
+          this.auroraObserver = new IntersectionObserver(
+            (entries) => {
+              const visible = entries.some((e) => e.isIntersecting);
+              auroraTweens.forEach((t) => (visible ? t.resume() : t.pause()));
+            },
+            { threshold: 0.05 },
+          );
+          this.auroraObserver.observe(section);
+        }
+
         // 3. Parallaxe légère sur la photo de profil
         const imgBox = host.querySelector('.hero-img-container');
-        const section = host.querySelector('.hero-section');
         if (imgBox && section) {
           gsap.to(imgBox, {
             y: -28,
@@ -130,6 +164,8 @@ export class Hero implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.auroraObserver?.disconnect();
+    this.auroraObserver = null;
     this.ctx?.revert();
     this.ctx = null;
   }

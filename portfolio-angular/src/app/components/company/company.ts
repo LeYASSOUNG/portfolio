@@ -13,6 +13,8 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { TiltDirective } from '../../directives/tilt.directive';
+import { ScrambleDirective } from '../../directives/scramble.directive';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 import { MotionService } from '../../services/motion.service';
@@ -20,7 +22,7 @@ import { MotionService } from '../../services/motion.service';
 @Component({
   selector: 'app-company',
   standalone: true,
-  imports: [CommonModule, RevealDirective],
+  imports: [CommonModule, RevealDirective, TiltDirective, ScrambleDirective],
   templateUrl: './company.html',
   styleUrl: './company.css',
 })

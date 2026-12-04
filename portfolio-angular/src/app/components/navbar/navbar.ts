@@ -7,10 +7,11 @@ import { ThemeService } from '../../services/theme.service';
 import { MotionService } from '../../services/motion.service';
 
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { MagneticDirective } from '../../directives/magnetic.directive';
 
 @Component({
   selector: 'app-navbar',
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterLink, RouterLinkActive, MagneticDirective],
   templateUrl: './navbar.html',
 })
 /**

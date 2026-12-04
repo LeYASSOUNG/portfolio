@@ -3,7 +3,8 @@
   <div class="container">
     <div class="section-header" appReveal>
       <h2 id="about-title" class="gradient-text">
-        <i class="fas fa-user-circle" aria-hidden="true"></i> {{ translation.translate('about.title') }}
+        <i class="fas fa-user-circle" aria-hidden="true"></i>
+        <span appScramble [appScramble]="translation.translate('about.title')">{{ translation.translate('about.title') }}</span>
       </h2>
       <p>{{ translation.translate('about.subtitle') }}</p>
     </div>

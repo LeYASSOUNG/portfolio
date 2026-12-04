@@ -12,6 +12,7 @@ import {
 import { NgClass, isPlatformBrowser } from '@angular/common';
 import gsap from 'gsap';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { ScrambleDirective } from '../../directives/scramble.directive';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 import { MotionService } from '../../services/motion.service';
@@ -19,7 +20,7 @@ import { MotionService } from '../../services/motion.service';
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [NgClass, RevealDirective],
+  imports: [NgClass, RevealDirective, ScrambleDirective],
   templateUrl: './contact.html',
   styleUrl: './contact.css',
 })

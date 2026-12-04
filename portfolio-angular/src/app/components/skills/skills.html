@@ -3,7 +3,8 @@
   <div class="container">
     <div class="section-header" appReveal>
       <h2 id="skills-title" class="gradient-text">
-        <i class="fas fa-tools" aria-hidden="true"></i> {{ translation.translate('skills.title') }}
+        <i class="fas fa-tools" aria-hidden="true"></i>
+        <span appScramble [appScramble]="translation.translate('skills.title')">{{ translation.translate('skills.title') }}</span>
       </h2>
       <p>{{ translation.translate('skills.subtitle') }}</p>
     </div>
@@ -42,28 +43,28 @@
         <h3 class="skill-title">{{ translation.translate('skills.soft_title') }}</h3>
         <div class="soft-skills-grid" appReveal="children" role="list">
           <div class="soft-item glass-card magnetic" role="listitem">
-            <div class="soft-icon icon-blue" aria-hidden="true"><i class="fas fa-users"></i></div>
+            <div class="soft-icon icon-blue" appFloat [appFloatY]="4" [appFloatRotate]="1" aria-hidden="true"><i class="fas fa-users"></i></div>
             <div class="soft-content">
               <h4>{{ translation.translate('skills.team') }}</h4>
               <p>{{ translation.translate('skills.team_sub') }}</p>
             </div>
           </div>
           <div class="soft-item glass-card magnetic" role="listitem">
-            <div class="soft-icon icon-purple" aria-hidden="true"><i class="fas fa-lightbulb"></i></div>
+            <div class="soft-icon icon-purple" appFloat [appFloatY]="4" [appFloatRotate]="1" aria-hidden="true"><i class="fas fa-lightbulb"></i></div>
             <div class="soft-content">
               <h4>{{ translation.translate('skills.problem') }}</h4>
               <p>{{ translation.translate('skills.problem_sub') }}</p>
             </div>
           </div>
           <div class="soft-item glass-card magnetic" role="listitem">
-            <div class="soft-icon icon-green" aria-hidden="true"><i class="fas fa-comments"></i></div>
+            <div class="soft-icon icon-green" appFloat [appFloatY]="4" [appFloatRotate]="1" aria-hidden="true"><i class="fas fa-comments"></i></div>
             <div class="soft-content">
               <h4>{{ translation.translate('skills.design') }}</h4>
               <p>{{ translation.translate('skills.design_sub') }}</p>
             </div>
           </div>
           <div class="soft-item glass-card magnetic" role="listitem">
-            <div class="soft-icon icon-yellow" aria-hidden="true"><i class="fas fa-tasks"></i></div>
+            <div class="soft-icon icon-yellow" appFloat [appFloatY]="4" [appFloatRotate]="1" aria-hidden="true"><i class="fas fa-tasks"></i></div>
             <div class="soft-content">
               <h4>{{ translation.translate('skills.devops') }}</h4>
               <p>{{ translation.translate('skills.devops_sub') }}</p>
@@ -78,42 +79,55 @@
       <div class="tech-title-container">
         <h3 class="skill-title tech-title-center">Tech Stack</h3>
       </div>
-      <div class="tech-marquee-container">
-        <!-- role="list" sur la grille + role="img" sur chaque carte pour annoncer la technologie -->
-        <div class="tech-grid" appReveal="children" role="list">
-          <div class="tech-card magnetic glass-card" role="listitem" title="HTML5" aria-label="HTML5">
-            <i class="fab fa-html5 color-html" aria-hidden="true"></i>
+      <div class="tech-marquee-viewport">
+        <div class="tech-marquee-container">
+          <!-- role="list" sur la grille + role="img" sur chaque carte pour annoncer la technologie -->
+          <div class="tech-grid" appReveal="children" role="list">
+            <div class="tech-card magnetic glass-card" role="listitem" title="HTML5" aria-label="HTML5">
+              <i class="fab fa-html5 color-html" appFloat [appFloatY]="5" [appFloatRotate]="1" aria-hidden="true"></i>
+            </div>
+            <div class="tech-card magnetic glass-card" role="listitem" title="CSS3" aria-label="CSS3">
+              <i class="fab fa-css3-alt color-css" appFloat [appFloatY]="5" [appFloatRotate]="1" aria-hidden="true"></i>
+            </div>
+            <div class="tech-card magnetic glass-card" role="listitem" title="JavaScript" aria-label="JavaScript">
+              <i class="fab fa-js-square color-js" appFloat [appFloatY]="5" [appFloatRotate]="1" aria-hidden="true"></i>
+            </div>
+            <div
+              class="tech-card magnetic glass-card"
+              role="listitem"
+              title="Angular / TypeScript"
+              aria-label="Angular / TypeScript"
+            >
+              <i class="fab fa-angular color-ts" appFloat [appFloatY]="5" [appFloatRotate]="1" aria-hidden="true"></i>
+            </div>
+            <div class="tech-card magnetic glass-card" role="listitem" title="React" aria-label="React">
+              <i class="fab fa-react color-react" appFloat [appFloatY]="5" [appFloatRotate]="1" aria-hidden="true"></i>
+            </div>
+            <div class="tech-card magnetic glass-card" role="listitem" title="Node.js" aria-label="Node.js">
+              <i class="fab fa-node-js color-node" appFloat [appFloatY]="5" [appFloatRotate]="1" aria-hidden="true"></i>
+            </div>
+            <div class="tech-card magnetic glass-card" role="listitem" title="Git" aria-label="Git">
+              <i class="fab fa-git-alt color-git" appFloat [appFloatY]="5" [appFloatRotate]="1" aria-hidden="true"></i>
+            </div>
+            <div
+              class="tech-card magnetic glass-card"
+              role="listitem"
+              title="SQL / Databases"
+              aria-label="SQL / Bases de données"
+            >
+              <i class="fas fa-database color-sql" appFloat [appFloatY]="5" [appFloatRotate]="1" aria-hidden="true"></i>
+            </div>
           </div>
-          <div class="tech-card magnetic glass-card" role="listitem" title="CSS3" aria-label="CSS3">
-            <i class="fab fa-css3-alt color-css" aria-hidden="true"></i>
-          </div>
-          <div class="tech-card magnetic glass-card" role="listitem" title="JavaScript" aria-label="JavaScript">
-            <i class="fab fa-js-square color-js" aria-hidden="true"></i>
-          </div>
-          <div
-            class="tech-card magnetic glass-card"
-            role="listitem"
-            title="Angular / TypeScript"
-            aria-label="Angular / TypeScript"
-          >
-            <i class="fab fa-angular color-ts" aria-hidden="true"></i>
-          </div>
-          <div class="tech-card magnetic glass-card" role="listitem" title="React" aria-label="React">
-            <i class="fab fa-react color-react" aria-hidden="true"></i>
-          </div>
-          <div class="tech-card magnetic glass-card" role="listitem" title="Node.js" aria-label="Node.js">
-            <i class="fab fa-node-js color-node" aria-hidden="true"></i>
-          </div>
-          <div class="tech-card magnetic glass-card" role="listitem" title="Git" aria-label="Git">
-            <i class="fab fa-git-alt color-git" aria-hidden="true"></i>
-          </div>
-          <div
-            class="tech-card magnetic glass-card"
-            role="listitem"
-            title="SQL / Databases"
-            aria-label="SQL / Bases de données"
-          >
-            <i class="fas fa-database color-sql" aria-hidden="true"></i>
+          <!-- Piste dupliquée pour un défilement continu sans coupure -->
+          <div class="tech-grid" aria-hidden="true">
+            <div class="tech-card magnetic glass-card"><i class="fab fa-html5 color-html"></i></div>
+            <div class="tech-card magnetic glass-card"><i class="fab fa-css3-alt color-css"></i></div>
+            <div class="tech-card magnetic glass-card"><i class="fab fa-js-square color-js"></i></div>
+            <div class="tech-card magnetic glass-card"><i class="fab fa-angular color-ts"></i></div>
+            <div class="tech-card magnetic glass-card"><i class="fab fa-react color-react"></i></div>
+            <div class="tech-card magnetic glass-card"><i class="fab fa-node-js color-node"></i></div>
+            <div class="tech-card magnetic glass-card"><i class="fab fa-git-alt color-git"></i></div>
+            <div class="tech-card magnetic glass-card"><i class="fas fa-database color-sql"></i></div>
           </div>
         </div>
       </div>

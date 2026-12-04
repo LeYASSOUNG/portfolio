@@ -16,10 +16,12 @@ import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 import { MotionService } from '../../services/motion.service';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { FloatDirective } from '../../directives/float.directive';
+import { ScrambleDirective } from '../../directives/scramble.directive';
 
 @Component({
   selector: 'app-skills',
-  imports: [NgClass, RevealDirective],
+  imports: [NgClass, RevealDirective, FloatDirective, ScrambleDirective],
   templateUrl: './skills.html',
   styleUrl: './skills.css',
 })

@@ -297,3 +297,105 @@ html.js [appReveal='children']:not([data-revealed='true']) > * {
 body.light-theme #mesh-gradient .mesh-ball {
   opacity: 0.3;
 }
+
+/* =========================================
+   Couche « vivante » (Étape 8)
+   ========================================= */
+
+/* Aurore de fond Hero : 3 halos radial-gradient sans blur (60 fps mobile) */
+.hero-aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aurora-halo {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.22;
+  will-change: transform, opacity;
+}
+
+.aurora-halo-1 {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  right: -120px;
+  background: radial-gradient(circle, var(--accent-blue, #0ea5e9) 0%, transparent 70%);
+}
+
+.aurora-halo-2 {
+  width: 460px;
+  height: 460px;
+  bottom: -100px;
+  left: -100px;
+  background: radial-gradient(circle, var(--accent-purple, #8b5cf6) 0%, transparent 70%);
+}
+
+.aurora-halo-3 {
+  width: 380px;
+  height: 380px;
+  top: 28%;
+  left: 36%;
+  background: radial-gradient(circle, var(--accent-cyan, #06b6d4) 0%, transparent 72%);
+  opacity: 0.14;
+}
+
+body.light-theme .aurora-halo {
+  opacity: 0.14;
+}
+
+/* Spotlight 3D Tilt (desktop uniquement via appTilt) */
+.tilt-spotlight {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.tilt-spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--tilt-opacity, 0);
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    280px circle at var(--tilt-x, 50%) var(--tilt-y, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 65%
+  );
+  z-index: 2;
+}
+
+body.light-theme .tilt-spotlight::after {
+  background: radial-gradient(
+    280px circle at var(--tilt-x, 50%) var(--tilt-y, 50%),
+    rgba(99, 102, 241, 0.12),
+    transparent 65%
+  );
+}
+
+/* Micro-feedback : pop au clic + transition douce thème / langue */
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .glass-card,
+  .navbar {
+    transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+  }
+
+  button,
+  .btn-primary,
+  .btn-outline,
+  .filter-pill {
+    transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
+  }
+
+  button:active,
+  .btn-primary:active,
+  .btn-outline:active,
+  .filter-pill:active {
+    transform: scale(0.96);
+  }
+}

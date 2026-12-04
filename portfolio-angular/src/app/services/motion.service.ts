@@ -30,6 +30,8 @@ export class MotionService implements OnDestroy {
   private anchorAbortController: AbortController | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private resizeDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private visibilityAbortController: AbortController | null = null;
+  private velocityListeners = new Set<(velocity: number) => void>();
   private initialized = false;
 
   constructor(
@@ -52,6 +54,20 @@ export class MotionService implements OnDestroy {
           this.refresh();
         }
       });
+
+      // Mettre en pause les boucles GSAP quand l'onglet est masqué
+      this.visibilityAbortController = new AbortController();
+      this.document.addEventListener(
+        'visibilitychange',
+        () => {
+          if (this.document.hidden) {
+            gsap.globalTimeline.pause();
+          } else {
+            gsap.globalTimeline.resume();
+          }
+        },
+        { signal: this.visibilityAbortController.signal },
+      );
     }
   }
 
@@ -60,6 +76,20 @@ export class MotionService implements OnDestroy {
       return false;
     }
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  isTouchDevice(): boolean {
+    if (!this.isBrowser || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  }
+
+  onScrollVelocity(listener: (velocity: number) => void): () => void {
+    this.velocityListeners.add(listener);
+    return () => {
+      this.velocityListeners.delete(listener);
+    };
   }
 
   initSmoothScroll(): void {
@@ -75,7 +105,12 @@ export class MotionService implements OnDestroy {
         smoothWheel: true,
       });
 
-      this.lenis.on('scroll', ScrollTrigger.update);
+      this.lenis.on('scroll', (e: { velocity?: number }) => {
+        ScrollTrigger.update();
+        if (typeof e?.velocity === 'number') {
+          this.velocityListeners.forEach((cb) => cb(e.velocity as number));
+        }
+      });
 
       this.tickerCallback = (time: number) => {
         this.lenis?.raf(time * 1000);
@@ -239,6 +274,11 @@ export class MotionService implements OnDestroy {
 
     this.anchorAbortController?.abort();
     this.anchorAbortController = null;
+
+    this.visibilityAbortController?.abort();
+    this.visibilityAbortController = null;
+
+    this.velocityListeners.clear();
 
     this.scrollProgressTrigger?.kill();
     this.scrollProgressTrigger = null;

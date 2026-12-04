@@ -2,6 +2,7 @@ import { Component, computed, signal, OnInit } from '@angular/core';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { ScrambleDirective } from '../../directives/scramble.directive';
 
 type Direction = { r: number; c: number };
 type CellPos = { r: number; c: number };
@@ -34,7 +35,7 @@ const DIRECTIONS: Direction[] = [
 @Component({
   selector: 'app-mini-game',
   standalone: true,
-  imports: [RevealDirective],
+  imports: [RevealDirective, ScrambleDirective],
   templateUrl: './mini-game.html',
   styleUrl: './mini-game.css',
 })

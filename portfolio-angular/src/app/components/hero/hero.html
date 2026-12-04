@@ -1,15 +1,16 @@
 <!-- Section Héro (Accueil) : Présentation principale de l'utilisateur avec effets visuels -->
 <section id="home" class="hero-section" aria-labelledby="hero-title">
-  <!-- Décoration d'arrière-plan dynamique (formes fluides "blobs") -->
-  <div class="hero-decorative-blobs" aria-hidden="true">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
+  <!-- Aurore de fond (halos radial-gradient sans blur pour rester à 60 fps sur mobile) -->
+  <div class="hero-aurora" aria-hidden="true">
+    <div class="aurora-halo aurora-halo-1"></div>
+    <div class="aurora-halo aurora-halo-2"></div>
+    <div class="aurora-halo aurora-halo-3"></div>
   </div>
 
   <div class="hero-grid container">
     <!-- Contenu gauche : Textes d'introduction, appel à l'action et réseaux sociaux -->
     <div class="hero-content">
-      <div class="hero-badge magnetic" aria-hidden="true">
+      <div class="hero-badge magnetic" appFloat [appFloatY]="4" [appFloatRotate]="0.6" aria-hidden="true">
         <span class="badge-dot"></span>
         {{ translation.translate('hero.badge') }}
       </div>
@@ -33,16 +34,16 @@
         <span class="wave-emoji" aria-hidden="true">👋</span>
       </h1>
 
-      <p class="hero-subtitle">{{ translation.translate('hero.title') }}</p>
+      <p class="hero-subtitle" appScramble [appScramble]="translation.translate('hero.title')">{{ translation.translate('hero.title') }}</p>
 
       <p class="hero-desc" [innerHTML]="translation.translate('hero.desc')"></p>
 
       <!-- Boutons d'appel à l'action (Call to Action) -->
       <div class="hero-cta">
-        <a href="#contact" class="btn-primary magnetic">
+        <a href="#contact" class="btn-primary magnetic" appMagnetic>
           <i class="fas fa-paper-plane" aria-hidden="true"></i> {{ translation.translate('hero.cta_contact') }}
         </a>
-        <a href="#projects" class="btn-outline magnetic">
+        <a href="#projects" class="btn-outline magnetic" appMagnetic>
           <i class="fas fa-code" aria-hidden="true"></i> {{ translation.translate('hero.cta_projects') }}
         </a>
       </div>
@@ -108,18 +109,18 @@
     <div class="hero-image-area" aria-hidden="true">
       <div class="hero-img-container">
         <div class="hero-img-glow"></div>
-        <div class="hero-img-frame glass-card">
+        <div class="hero-img-frame glass-card" appFloat [appFloatY]="8" [appFloatRotate]="1">
           <img
             src="Assets/images/portfo image-1.png"
             alt="Photo de profil de Diarrassouba Yassoungo"
             class="hero-photo"
           />
         </div>
-        <div class="floating-badge fb-1 glass-card">
+        <div class="floating-badge fb-1 glass-card" appFloat [appFloatY]="6" [appFloatRotate]="1">
           <i class="fas fa-check-circle" aria-hidden="true"></i>
           <span>{{ translation.translate('hero.quality') }}</span>
         </div>
-        <div class="floating-badge fb-2 glass-card">
+        <div class="floating-badge fb-2 glass-card" appFloat [appFloatY]="7" [appFloatRotate]="1">
           <i class="fas fa-bolt" aria-hidden="true"></i>
           <span>{{ translation.translate('hero.performance') }}</span>
         </div>

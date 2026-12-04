@@ -39,7 +39,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   private isMagnetic = false;
   private magneticTarget: HTMLElement | null = null;
 
-  private animationFrameId: number | null = null; // ID de la boucle d'animation
+  private cursorTicker: (() => void) | null = null;
   private isBrowser: boolean; // Flag pour éviter les erreurs de DOM sur le serveur (SSR)
 
   /** Stocke les AbortControllers pour nettoyer les event listeners entre navigations */
@@ -224,13 +224,12 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         dot.style.left = this.mx + 'px';
         dot.style.top = this.my + 'px';
       }
-
-      this.animationFrameId = requestAnimationFrame(steps);
     };
 
     if (cur || dot) {
+      this.cursorTicker = steps;
       this.ngZone.runOutsideAngular(() => {
-        this.animationFrameId = requestAnimationFrame(steps);
+        gsap.ticker.add(steps);
       });
     }
   }
@@ -327,9 +326,9 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
    * Annule la boucle d'animation du curseur et les listeners pour éviter les fuites mémoire.
    */
   ngOnDestroy() {
-    if (this.animationFrameId !== null) {
-      cancelAnimationFrame(this.animationFrameId);
-      this.animationFrameId = null;
+    if (this.cursorTicker) {
+      gsap.ticker.remove(this.cursorTicker);
+      this.cursorTicker = null;
     }
     // Nettoyage des event listeners du curseur magnétique
     if (this.interactionAbortController) {
