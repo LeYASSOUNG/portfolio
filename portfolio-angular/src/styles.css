@@ -252,6 +252,11 @@ body.light-theme .site-preloader {
 }
 
 /* Anti-flash au prerender : masqué uniquement quand JS est actif sur <html> */
+html.js .hero-word:not([data-revealed='true']) {
+  opacity: 0;
+  transform: translateY(110%);
+}
+
 html.js [appReveal]:not([data-revealed='true']) {
   opacity: 0;
   transform: translateY(24px);
@@ -268,6 +273,7 @@ html.js [appReveal='children']:not([data-revealed='true']) > * {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html.js .hero-word,
   html.js [appReveal],
   html.js [appReveal='children'] > * {
     opacity: 1 !important;

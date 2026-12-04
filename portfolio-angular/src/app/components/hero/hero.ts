@@ -70,6 +70,7 @@ export class Hero implements AfterViewInit, OnDestroy {
               stagger: this.motion.STAGGER,
               ease: this.motion.EASE,
               clearProps: 'transform',
+              onStart: () => words.forEach((w) => w.setAttribute('data-revealed', 'true')),
             },
           );
         }

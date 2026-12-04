@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { MotionService } from './motion.service';
+import Lenis from 'lenis';
 
 const lenisMockInstance = {
   on: vi.fn(),
@@ -53,7 +54,7 @@ describe('MotionService', () => {
     expect(motion.prefersReducedMotion()).toBe(true);
   });
 
-  it('crée Lenis avec initSmoothScroll() et le détruit proprement dans ngOnDestroy()', async () => {
+  it('crée Lenis avec initSmoothScroll() et le détruit proprement dans ngOnDestroy()', () => {
     vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
       matches: false,
       media: query,
@@ -69,11 +70,10 @@ describe('MotionService', () => {
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
 
-    const LenisCtor = (await import('lenis')).default;
     const motion = TestBed.inject(MotionService);
 
     motion.initSmoothScroll();
-    expect(LenisCtor).toHaveBeenCalledTimes(1);
+    expect(Lenis).toHaveBeenCalledTimes(1);
 
     motion.lock();
     expect(lenisMockInstance.stop).toHaveBeenCalledTimes(1);
@@ -86,7 +86,7 @@ describe('MotionService', () => {
     expect(() => motion.ngOnDestroy()).not.toThrow();
   });
 
-  it('ne touche pas à window/document côté serveur (SSR)', async () => {
+  it('ne touche pas à window/document côté serveur (SSR)', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: 'server' },
@@ -95,7 +95,6 @@ describe('MotionService', () => {
       ],
     });
 
-    const LenisCtor = (await import('lenis')).default;
     const motion = TestBed.inject(MotionService);
 
     expect(motion.prefersReducedMotion()).toBe(false);
@@ -104,6 +103,6 @@ describe('MotionService', () => {
     expect(() => motion.scrollToTop()).not.toThrow();
     expect(() => motion.refresh()).not.toThrow();
     expect(() => motion.ngOnDestroy()).not.toThrow();
-    expect(LenisCtor).not.toHaveBeenCalled();
+    expect(Lenis).not.toHaveBeenCalled();
   });
 });
