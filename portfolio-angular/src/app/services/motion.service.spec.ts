@@ -80,7 +80,9 @@ describe('MotionService', () => {
     expect(document.documentElement.classList.contains('no-scroll')).toBe(false);
 
     motion.scrollTo(120);
-    expect(lenisMockInstance.scrollTo).toHaveBeenCalledWith(120, { offset: -70 });
+    expect(lenisMockInstance.scrollTo).toHaveBeenCalledWith(120, { offset: 0 });
+    motion.scrollTo('#about');
+    expect(lenisMockInstance.scrollTo).toHaveBeenCalledWith('#about', { offset: -70 });
 
     // Idempotence de ngOnDestroy()
     motion.ngOnDestroy();

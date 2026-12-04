@@ -152,17 +152,19 @@ export class MotionService implements OnDestroy {
   }
 
   /** Défile vers une cible (Lenis si actif, sinon scroll natif). */
-  scrollTo(target: HTMLElement | string | number, offset = -70): void {
+  scrollTo(target: HTMLElement | string | number, offset?: number): void {
     if (!this.isBrowser) return;
 
+    const resolvedOffset = offset ?? (typeof target === 'number' ? 0 : -70);
+
     if (this.lenis) {
-      this.lenis.scrollTo(target, { offset });
+      this.lenis.scrollTo(target, { offset: resolvedOffset });
       return;
     }
 
     let top: number | null = null;
     if (typeof target === 'number') {
-      top = target + offset;
+      top = target + resolvedOffset;
     } else {
       let el: HTMLElement | null = null;
       if (typeof target === 'string') {
@@ -175,7 +177,7 @@ export class MotionService implements OnDestroy {
         el = target;
       }
       if (el) {
-        top = el.getBoundingClientRect().top + window.scrollY + offset;
+        top = el.getBoundingClientRect().top + window.scrollY + resolvedOffset;
       }
     }
 

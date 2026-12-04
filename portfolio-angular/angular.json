@@ -26,7 +26,6 @@
               }
             ],
             "styles": [
-              "node_modules/lenis/dist/lenis.css",
               "node_modules/swiper/swiper-bundle.min.css",
               "public/Assets/css/all.min.css",
               "public/Assets/css/style.css",

@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { TranslationService } from '../../services/translation.service';
@@ -18,7 +18,7 @@ import { DatePipe } from '@angular/common';
  * Design premium avec sidebar glassmorphism, timeline interactive
  * et animations reveal au scroll.
  */
-export class Cv implements OnInit, AfterViewInit {
+export class Cv implements OnInit {
   skills = signal<any[]>([]);
   experiences = signal<any[]>([]);
   settings = signal<any>({});
@@ -50,29 +50,6 @@ export class Cv implements OnInit, AfterViewInit {
     this.apiService.getSettings().subscribe(data => {
       this.settings.set(data);
     });
-  }
-
-  /**
-   * Après le rendu de la vue, on initialise les animations spécifiques au CV.
-   */
-  ngAfterViewInit() {
-    if (typeof window === 'undefined') return;
-
-    // --- ANIMATIONS D'APPARITION (REVEAL) ---
-    // On observe les éléments avec la classe .reveal pour ajouter .visible au scroll
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.1 },
-    );
-
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
-
   }
 
   private initSkillObserver() {

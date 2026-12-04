@@ -15,15 +15,6 @@
   <router-outlet></router-outlet>
 </main>
 
-@if (showPreloader()) {
-  <div class="site-preloader" id="sitePreloader" aria-hidden="true">
-    <div class="preloader-inner">
-      <span class="preloader-monogram">YD</span>
-      <span class="preloader-bar"></span>
-    </div>
-  </div>
-}
-
 @if (!hideLayout) {
   <app-footer></app-footer>
   <app-chatbot></app-chatbot>
