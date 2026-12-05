@@ -1,4 +1,12 @@
 /* herald-disable max_file_lines */
+/* ── Projects Loader ─────────────────────────────────────────── */
+.projects-loader {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 0;
+  color: var(--primary, #6c63ff);
+}
+
 /* ── Projects Global Swiper ───────────────────────────────────── */
 .projects-global-swiper {
   padding: 20px 0 70px !important;

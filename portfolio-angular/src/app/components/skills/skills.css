@@ -265,6 +265,17 @@
   border-color: rgba(99, 102, 241, 0.5);
 }
 
+/* Animation au survol (desktop uniquement) sur les 6 compétences principales */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tech-grid:first-child .tech-card:nth-child(-n + 6) i {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tech-grid:first-child .tech-card:nth-child(-n + 6):hover i {
+    transform: scale(1.18) rotate(-6deg);
+  }
+}
+
 /* Couleurs spécifiques aux logos technologies et effets de brillance au survol */
 .color-html { color: #e34f26; transition: filter 0.3s ease; }
 .tech-card:hover .color-html { filter: drop-shadow(0 0 12px rgba(227, 79, 38, 0.6)); }

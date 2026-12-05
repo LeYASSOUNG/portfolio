@@ -20,6 +20,17 @@ export const HERO_VIDEO_CONFIG = {
 } as const;
 
 /**
+ * Configuration des fichiers Lottie (.lottie dans public/Assets/lottie/).
+ * Passez à `true` après avoir déposé message-sent.lottie / loader.lottie.
+ */
+export const LOTTIE_FILES_CONFIG = {
+  messageSentEnabled: false,
+  messageSentSrc: 'Assets/lottie/message-sent.lottie',
+  loaderEnabled: false,
+  loaderSrc: 'Assets/lottie/loader.lottie',
+} as const;
+
+/**
  * Table locale des projets → slug, langage principal et disponibilité vidéo.
  * Pour activer un aperçu ou une démo vidéo, déposez :
  * - public/Assets/video/preview-<slug>.{webm,mp4} + preview-<slug>-poster.webp

@@ -183,6 +183,24 @@ GEMINI_API_KEY=...
 
 ---
 
+## 🎬 Motion Design
+
+- **Stack** : GSAP (`ScrollTrigger`, `gsap.ticker`, `quickTo`), Lenis (smooth scroll standard sans `scrollerProxy`), `@lottiefiles/dotlottie-web` (import dynamique à la demande), CSS `transform` / `opacity` uniquement.
+- **Signature de mouvement** (`MotionService`) :
+  - `EASE = 'power3.out'`
+  - `DURATION = 0.75` s (`0.6–0.9` s)
+  - `STAGGER = 0.08` s
+- **Directives & Composants** :
+  - `appReveal` (révélation au scroll), `appFloat` (flottement en pause hors écran), `appTilt` (3D + spotlight desktop), `appScramble` (décodage FR/EN accessible), `appMagnetic` (desktop), `appScrollSkew` (vélocité Lenis ±2°), `appLazyVideo` (chargement paresseux + pause hors écran/onglet masqué), `appCodeTyping` (coloration légère TS/PHP/JSON + accessibilité DOM), `app-demo-modal`, `app-lottie-player`.
+- **Convention des fichiers média** (`portfolio-angular/public/Assets/`) :
+  - Vidéos (`Assets/video/`) : `hero.{webm,mp4}` + `hero-poster.webp` (`< 2 Mo`), `preview-<slug>.{webm,mp4}` + `preview-<slug>-poster.webp` (`< 800 Ko`), `demo-<slug>.{webm,mp4}` + `demo-<slug>-poster.webp`. Activer dans `src/app/data/project-media.data.ts`.
+  - Lottie (`Assets/lottie/`) : `message-sent.lottie`, `loader.lottie`. Activer via `LOTTIE_FILES_CONFIG` dans `project-media.data.ts`.
+- **Désactivation / Accessibilité** :
+  - Tout mouvement est automatiquement désactivé si `prefers-reduced-motion: reduce` est actif (et les effets souris/tilt/magnétisme/vidéo Hero sur `hover: none` / mobile ou réseau lent `saveData` / `2g`/`3g`).
+  - Pour désactiver les vidéos ou Lottie manuellement, laissez les drapeaux à `false` dans `src/app/data/project-media.data.ts`.
+
+---
+
 ## 🔗 Liens
 
 - **GitHub** : [LeYASSOUNG](https://github.com/LeYASSOUNG)

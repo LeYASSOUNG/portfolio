@@ -50,6 +50,17 @@
     </div>
 
     <!-- Grille des projets : Boucle dynamique sur les projets filtrés avec Angular @for -->
+    @if (isLoading()) {
+      <div class="projects-loader" aria-busy="true">
+        <app-lottie-player
+          [src]="lottieConfig.loaderSrc"
+          [enabled]="lottieConfig.loaderEnabled"
+          [loop]="true"
+          [size]="36"
+          fallbackIcon="fas fa-circle-notch fa-spin"
+        ></app-lottie-player>
+      </div>
+    }
     @if (loadError()) {
       <p class="projects-empty" role="alert">{{ translation.translate('projects.load_error') }}</p>
     }

@@ -16,7 +16,8 @@ import { ScrollSkewDirective } from '../../directives/scroll-skew.directive';
 import { LazyVideoDirective } from '../../directives/lazy-video.directive';
 import { CodeTyping } from '../code-typing/code-typing';
 import { DemoModal, DemoModalProject } from '../demo-modal/demo-modal';
-import { ProjectMediaConfig, resolveProjectMedia } from '../../data/project-media.data';
+import { LottiePlayer } from '../lottie-player/lottie-player';
+import { LOTTIE_FILES_CONFIG, ProjectMediaConfig, resolveProjectMedia } from '../../data/project-media.data';
 import { ProjectCodeSnippet, resolveProjectSnippet } from '../../data/project-snippets.data';
 
 interface Project {
@@ -37,7 +38,7 @@ interface Project {
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective, ScrollSkewDirective, LazyVideoDirective, CodeTyping, DemoModal],
+  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective, ScrollSkewDirective, LazyVideoDirective, CodeTyping, DemoModal, LottiePlayer],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
 })
@@ -56,6 +57,8 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
   readonly demoTriggerEl = signal<HTMLElement | null>(null);
 
   loadError = signal(false);
+  isLoading = signal(true);
+  readonly lottieConfig = LOTTIE_FILES_CONFIG;
 
   activeCategory = signal<string>('all');
 
@@ -166,10 +169,12 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.loadError.set(true);
+          this.isLoading.set(false);
           return of([] as any[]);
         }),
       )
       .subscribe(async (apiProjects: any[]) => {
+      this.isLoading.set(false);
       // Transformation des données de l'API pour correspondre à l'interface locale
       const formattedProjects: Project[] = apiProjects.map(p => {
         const repo = p.github ? p.github.replace('https://github.com/', '').trim() : '';
