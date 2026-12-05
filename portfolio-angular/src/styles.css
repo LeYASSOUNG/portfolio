@@ -437,10 +437,12 @@ body.light-theme .tilt-spotlight::after {
   );
 }
 
+html:not(.dark) .hero-bg-video.is-ready,
 body.light-theme .hero-bg-video.is-ready {
   opacity: 0.28;
 }
 
+html:not(.dark) .hero-video-overlay,
 body.light-theme .hero-video-overlay {
   background: linear-gradient(
     180deg,
@@ -481,6 +483,7 @@ body.light-theme .hero-video-overlay {
   --code-cmt: #64748b;
 }
 
+html:not(.dark),
 body.light-theme {
   --code-bg: #f8fafc;
   --code-header-bg: #eef2ff;
