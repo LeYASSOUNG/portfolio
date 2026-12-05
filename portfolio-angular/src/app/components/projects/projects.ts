@@ -1,5 +1,5 @@
 import { catchError, of } from 'rxjs';
-import { Component, AfterViewInit, OnDestroy, OnInit, ElementRef, PLATFORM_ID, Inject, signal, computed, NgZone, inject } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, OnInit, ElementRef, PLATFORM_ID, Inject, signal, computed, NgZone, inject, viewChildren } from '@angular/core';
 import { CommonModule, isPlatformBrowser, NgClass } from '@angular/common';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -13,6 +13,8 @@ import { RevealDirective } from '../../directives/reveal.directive';
 import { TiltDirective } from '../../directives/tilt.directive';
 import { ScrambleDirective } from '../../directives/scramble.directive';
 import { ScrollSkewDirective } from '../../directives/scroll-skew.directive';
+import { LazyVideoDirective } from '../../directives/lazy-video.directive';
+import { ProjectMediaConfig, resolveProjectMedia } from '../../data/project-media.data';
 
 interface Project {
   id: string;
@@ -24,13 +26,14 @@ interface Project {
   tags: string[];
   githubUrl: string;
   demoUrl: string;
+  media: ProjectMediaConfig;
   stats?: RepoStats;
 }
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective, ScrollSkewDirective],
+  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective, ScrollSkewDirective, LazyVideoDirective],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
 })
@@ -42,6 +45,9 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
   private readonly motion = inject(MotionService);
   private ctx: gsap.Context | null = null;
   private autoScrollInterval: any;
+  private activePreviewVideo: LazyVideoDirective | null = null;
+  private unavailablePreviews = signal<Record<string, boolean>>({});
+  private previewVideos = viewChildren(LazyVideoDirective);
 
   loadError = signal(false);
 
@@ -171,6 +177,7 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
           tags: Array.isArray(p.tags) && p.tags.length > 0 ? p.tags : this.resolveTags(p.title, repo),
           githubUrl: p.github,
           demoUrl: p.link,
+          media: resolveProjectMedia(p.title, repo),
         };
       });
 
@@ -214,9 +221,41 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
 
   private swiperInstances: Swiper[] = [];
 
+  onProjectHoverEnter(projectId: string): void {
+    if (this.motion.prefersReducedMotion() || this.motion.isTouchDevice()) {
+      return;
+    }
+    const preview = this.previewVideos().find((v) => v.nativeElement.dataset['projectId'] === projectId);
+    if (!preview) return;
+    if (this.activePreviewVideo && this.activePreviewVideo !== preview) {
+      this.activePreviewVideo.pausePreview();
+    }
+    this.activePreviewVideo = preview;
+    preview.playPreview();
+  }
+
+  onProjectHoverLeave(projectId: string): void {
+    const preview = this.previewVideos().find((v) => v.nativeElement.dataset['projectId'] === projectId);
+    if (!preview) return;
+    preview.pausePreview();
+    if (this.activePreviewVideo === preview) {
+      this.activePreviewVideo = null;
+    }
+  }
+
+  hasPreviewVideo(project: Project): boolean {
+    return project.media.hasPreviewVideo && !this.unavailablePreviews()[project.id];
+  }
+
+  onPreviewUnavailable(projectId: string): void {
+    this.unavailablePreviews.update((map) => ({ ...map, [projectId]: true }));
+  }
+
   ngOnDestroy() {
     clearTimeout(this.swiperTimer);
     clearTimeout(this.autoScrollStart);
+    this.activePreviewVideo?.pausePreview();
+    this.activePreviewVideo = null;
     this.ctx?.revert();
     this.ctx = null;
     this.destroySwipers();

@@ -1,0 +1,98 @@
+export type CodeLanguage = 'typescript' | 'php' | 'json';
+
+export interface ProjectMediaConfig {
+  slug: string;
+  language: CodeLanguage;
+  hasPreviewVideo: boolean;
+  hasDemoVideo: boolean;
+}
+
+/**
+ * Configuration de la vidéo de fond du Hero.
+ * Déposez hero.webm, hero.mp4 et hero-poster.webp dans public/Assets/video/
+ * puis passez `enabled` à `true` pour l'activer sans erreur 404.
+ */
+export const HERO_VIDEO_CONFIG = {
+  enabled: false,
+  webm: 'Assets/video/hero.webm',
+  mp4: 'Assets/video/hero.mp4',
+  poster: 'Assets/video/hero-poster.webp',
+} as const;
+
+/**
+ * Table locale des projets → slug, langage principal et disponibilité vidéo.
+ * Pour activer un aperçu ou une démo vidéo, déposez :
+ * - public/Assets/video/preview-<slug>.{webm,mp4} + preview-<slug>-poster.webp
+ * - public/Assets/video/demo-<slug>.{webm,mp4} + demo-<slug>-poster.webp
+ * puis passez `hasPreviewVideo` / `hasDemoVideo` à `true`.
+ */
+export const PROJECT_MEDIA_MAP: Record<string, ProjectMediaConfig> = {
+  portfolio: {
+    slug: 'portfolio',
+    language: 'typescript',
+    hasPreviewVideo: false,
+    hasDemoVideo: false,
+  },
+  'yass-digital-lab': {
+    slug: 'yass-digital-lab',
+    language: 'typescript',
+    hasPreviewVideo: false,
+    hasDemoVideo: false,
+  },
+  'gestion-stock': {
+    slug: 'gestion-stock',
+    language: 'typescript',
+    hasPreviewVideo: false,
+    hasDemoVideo: false,
+  },
+  promanager: {
+    slug: 'promanager',
+    language: 'php',
+    hasPreviewVideo: false,
+    hasDemoVideo: false,
+  },
+  'jobs-platform': {
+    slug: 'jobs-platform',
+    language: 'php',
+    hasPreviewVideo: false,
+    hasDemoVideo: false,
+  },
+  quicklodge: {
+    slug: 'quicklodge',
+    language: 'typescript',
+    hasPreviewVideo: false,
+    hasDemoVideo: false,
+  },
+  shopafrica: {
+    slug: 'shopafrica',
+    language: 'typescript',
+    hasPreviewVideo: false,
+    hasDemoVideo: false,
+  },
+};
+
+export function slugifyProjectName(name: string): string {
+  return (name || 'project')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function resolveProjectMedia(title: string, repo = ''): ProjectMediaConfig {
+  const haystack = `${repo} ${title}`.toLowerCase();
+  for (const key of Object.keys(PROJECT_MEDIA_MAP)) {
+    if (haystack.includes(key)) {
+      return PROJECT_MEDIA_MAP[key];
+    }
+  }
+  const slug = slugifyProjectName(title);
+  const language: CodeLanguage = haystack.includes('php') || haystack.includes('laravel') ? 'php' : 'typescript';
+  return {
+    slug,
+    language,
+    hasPreviewVideo: false,
+    hasDemoVideo: false,
+  };
+}

@@ -16,10 +16,12 @@ import { MotionService } from '../../services/motion.service';
 import { FloatDirective } from '../../directives/float.directive';
 import { ScrambleDirective } from '../../directives/scramble.directive';
 import { MagneticDirective } from '../../directives/magnetic.directive';
+import { LazyVideoDirective } from '../../directives/lazy-video.directive';
+import { HERO_VIDEO_CONFIG } from '../../data/project-media.data';
 
 @Component({
   selector: 'app-hero',
-  imports: [FloatDirective, ScrambleDirective, MagneticDirective],
+  imports: [FloatDirective, ScrambleDirective, MagneticDirective, LazyVideoDirective],
   templateUrl: './hero.html',
 })
 /**
@@ -34,6 +36,8 @@ export class Hero implements AfterViewInit, OnDestroy {
   private readonly isBrowser: boolean;
   private ctx: gsap.Context | null = null;
   private auroraObserver: IntersectionObserver | null = null;
+  readonly heroVideo = HERO_VIDEO_CONFIG;
+  heroVideoFailed = false;
 
   constructor(
     public translation: TranslationService,

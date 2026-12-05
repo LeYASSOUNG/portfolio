@@ -61,6 +61,8 @@
             appTilt
             [class.project-featured]="idx === 0"
             [attr.aria-label]="project.title"
+            (mouseenter)="onProjectHoverEnter(project.id)"
+            (mouseleave)="onProjectHoverLeave(project.id)"
           >
             <!-- Badge "Projet Mis en avant" pour le premier élément -->
             @if (idx === 0) {
@@ -74,6 +76,20 @@
 
             <!-- Conteneur d'images avec Swiper.js pour le carrousel interne -->
             <div class="project-img-container shimmer-wrapper">
+              @if (hasPreviewVideo(project)) {
+                <video
+                  appLazyVideo
+                  [attr.data-project-id]="project.id"
+                  [appLazyVideoWebm]="'Assets/video/preview-' + project.media.slug + '.webm'"
+                  [appLazyVideoMp4]="'Assets/video/preview-' + project.media.slug + '.mp4'"
+                  [appLazyVideoPoster]="'Assets/video/preview-' + project.media.slug + '-poster.webp'"
+                  [appLazyVideoAutoplay]="false"
+                  appLazyVideoPreload="none"
+                  class="project-preview-video"
+                  aria-hidden="true"
+                  (videoUnavailable)="onPreviewUnavailable(project.id)"
+                ></video>
+              }
               <!-- Inner Swiper for Project Images -->
               <div
                 class="swiper project-inner-swiper"

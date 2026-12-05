@@ -1,5 +1,22 @@
 <!-- Section Héro (Accueil) : Présentation principale de l'utilisateur avec effets visuels -->
 <section id="home" class="hero-section" aria-labelledby="hero-title">
+  <!-- Vidéo de fond Hero (boucle sobre, poster seul sur mobile/tactile, overlay lisible clair/sombre) -->
+  @if (heroVideo.enabled && !heroVideoFailed) {
+    <div class="hero-video-wrap" aria-hidden="true">
+      <video
+        appLazyVideo
+        [appLazyVideoWebm]="heroVideo.webm"
+        [appLazyVideoMp4]="heroVideo.mp4"
+        [appLazyVideoPoster]="heroVideo.poster"
+        [appLazyVideoDisableOnMobile]="true"
+        appLazyVideoPreload="metadata"
+        class="hero-bg-video"
+        (videoUnavailable)="heroVideoFailed = true"
+      ></video>
+      <div class="hero-video-overlay"></div>
+    </div>
+  }
+
   <!-- Aurore de fond (halos radial-gradient sans blur pour rester à 60 fps sur mobile) -->
   <div class="hero-aurora" aria-hidden="true">
     <div class="aurora-halo aurora-halo-1"></div>
