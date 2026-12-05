@@ -5,6 +5,10 @@ export interface ProjectMediaConfig {
   language: CodeLanguage;
   hasPreviewVideo: boolean;
   hasDemoVideo: boolean;
+  previewWebm?: string;
+  previewPoster?: string;
+  demoWebm?: string;
+  demoPoster?: string;
 }
 
 /**
@@ -13,10 +17,10 @@ export interface ProjectMediaConfig {
  * puis passez `enabled` à `true` pour l'activer sans erreur 404.
  */
 export const HERO_VIDEO_CONFIG = {
-  enabled: false,
-  webm: 'Assets/video/hero.webm',
+  enabled: true,
+  webm: '',
   mp4: 'Assets/video/hero.mp4',
-  poster: 'Assets/video/hero-poster.webp',
+  poster: '',
 } as const;
 
 /**
@@ -41,8 +45,12 @@ export const PROJECT_MEDIA_MAP: Record<string, ProjectMediaConfig> = {
   portfolio: {
     slug: 'portfolio',
     language: 'typescript',
-    hasPreviewVideo: false,
-    hasDemoVideo: false,
+    hasPreviewVideo: true,
+    hasDemoVideo: true,
+    previewWebm: '',
+    previewPoster: 'Assets/images/portfo image-1.png',
+    demoWebm: '',
+    demoPoster: 'Assets/images/portfo image-1.png',
   },
   'yass-digital-lab': {
     slug: 'yass-digital-lab',

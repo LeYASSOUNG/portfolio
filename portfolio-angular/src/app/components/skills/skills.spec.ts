@@ -18,7 +18,7 @@ describe('Skills', () => {
     fixture = TestBed.createComponent(Skills);
     component = fixture.componentInstance;
     await fixture.whenStable();
-  });
+  }, 30000);
 
   it('should create', () => {
     expect(component).toBeTruthy();

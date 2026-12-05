@@ -91,9 +91,9 @@
                 <video
                   appLazyVideo
                   [attr.data-project-id]="project.id"
-                  [appLazyVideoWebm]="'Assets/video/preview-' + project.media.slug + '.webm'"
+                  [appLazyVideoWebm]="project.media.previewWebm ?? ''"
                   [appLazyVideoMp4]="'Assets/video/preview-' + project.media.slug + '.mp4'"
-                  [appLazyVideoPoster]="'Assets/video/preview-' + project.media.slug + '-poster.webp'"
+                  [appLazyVideoPoster]="project.media.previewPoster ?? ''"
                   [appLazyVideoAutoplay]="false"
                   appLazyVideoPreload="none"
                   class="project-preview-video"

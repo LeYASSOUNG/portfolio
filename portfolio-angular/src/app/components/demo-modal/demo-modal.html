@@ -32,9 +32,9 @@
           <div class="demo-video-frame">
             <video
               appLazyVideo
-              [appLazyVideoWebm]="'Assets/video/demo-' + proj.media.slug + '.webm'"
+              [appLazyVideoWebm]="proj.media.demoWebm ?? ''"
               [appLazyVideoMp4]="'Assets/video/demo-' + proj.media.slug + '.mp4'"
-              [appLazyVideoPoster]="'Assets/video/demo-' + proj.media.slug + '-poster.webp'"
+              [appLazyVideoPoster]="proj.media.demoPoster ?? ''"
               [appLazyVideoAutoplay]="true"
               appLazyVideoPreload="metadata"
               class="demo-video"
