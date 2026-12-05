@@ -14,7 +14,10 @@ import { TiltDirective } from '../../directives/tilt.directive';
 import { ScrambleDirective } from '../../directives/scramble.directive';
 import { ScrollSkewDirective } from '../../directives/scroll-skew.directive';
 import { LazyVideoDirective } from '../../directives/lazy-video.directive';
+import { CodeTyping } from '../code-typing/code-typing';
+import { DemoModal, DemoModalProject } from '../demo-modal/demo-modal';
 import { ProjectMediaConfig, resolveProjectMedia } from '../../data/project-media.data';
+import { ProjectCodeSnippet, resolveProjectSnippet } from '../../data/project-snippets.data';
 
 interface Project {
   id: string;
@@ -27,13 +30,14 @@ interface Project {
   githubUrl: string;
   demoUrl: string;
   media: ProjectMediaConfig;
+  snippet: ProjectCodeSnippet;
   stats?: RepoStats;
 }
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective, ScrollSkewDirective, LazyVideoDirective],
+  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective, ScrollSkewDirective, LazyVideoDirective, CodeTyping, DemoModal],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
 })
@@ -48,6 +52,8 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
   private activePreviewVideo: LazyVideoDirective | null = null;
   private unavailablePreviews = signal<Record<string, boolean>>({});
   private previewVideos = viewChildren(LazyVideoDirective);
+  readonly activeDemoProject = signal<DemoModalProject | null>(null);
+  readonly demoTriggerEl = signal<HTMLElement | null>(null);
 
   loadError = signal(false);
 
@@ -167,6 +173,7 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
       // Transformation des données de l'API pour correspondre à l'interface locale
       const formattedProjects: Project[] = apiProjects.map(p => {
         const repo = p.github ? p.github.replace('https://github.com/', '').trim() : '';
+        const media = resolveProjectMedia(p.title, repo);
         return {
           id: p.id.toString(),
           title: p.title,
@@ -177,7 +184,8 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
           tags: Array.isArray(p.tags) && p.tags.length > 0 ? p.tags : this.resolveTags(p.title, repo),
           githubUrl: p.github,
           demoUrl: p.link,
-          media: resolveProjectMedia(p.title, repo),
+          media,
+          snippet: resolveProjectSnippet(media.slug, media.language),
         };
       });
 
@@ -249,6 +257,21 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
 
   onPreviewUnavailable(projectId: string): void {
     this.unavailablePreviews.update((map) => ({ ...map, [projectId]: true }));
+  }
+
+  openDemoModal(project: Project, event: Event): void {
+    this.demoTriggerEl.set((event.currentTarget as HTMLElement) ?? null);
+    this.activeDemoProject.set({
+      id: project.id,
+      title: project.title,
+      description: project.description,
+      media: project.media,
+      snippet: project.snippet,
+    });
+  }
+
+  closeDemoModal(): void {
+    this.activeDemoProject.set(null);
   }
 
   ngOnDestroy() {

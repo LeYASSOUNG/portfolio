@@ -465,3 +465,34 @@ body.light-theme .hero-video-overlay {
 .project-preview-video.is-ready {
   opacity: 1;
 }
+
+/* =========================================
+   Code Typing & Variables coloration (Lot B)
+   ========================================= */
+:root {
+  --code-bg: rgba(9, 13, 22, 0.94);
+  --code-header-bg: rgba(15, 23, 42, 0.8);
+  --code-border: rgba(99, 102, 241, 0.25);
+  --code-fg: #e2e8f0;
+  --code-line-num: #64748b;
+  --code-kw: #c084fc;
+  --code-str: #34d399;
+  --code-num: #fbbf24;
+  --code-cmt: #64748b;
+}
+
+body.light-theme {
+  --code-bg: #f8fafc;
+  --code-header-bg: #eef2ff;
+  --code-border: rgba(99, 102, 241, 0.2);
+  --code-fg: #0f172a;
+  --code-line-num: #94a3b8;
+  --code-kw: #7c3aed;
+  --code-str: #059669;
+  --code-num: #d97706;
+  --code-cmt: #64748b;
+}
+
+.project-code-preview {
+  margin: 0.75rem 0 1rem;
+}
