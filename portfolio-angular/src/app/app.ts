@@ -106,24 +106,27 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
 
   ngOnInit() {
     if (this.isBrowser) {
-      this.apiService.getSettings().subscribe(settings => {
-        if (settings.seo_title) {
-          this.titleService.setTitle(settings.seo_title);
-        }
-        if (settings.seo_description) {
-          this.metaService.updateTag({ name: 'description', content: settings.seo_description });
-        }
-        if (settings.seo_keywords) {
-          this.metaService.updateTag({ name: 'keywords', content: settings.seo_keywords });
-        }
-        
-        // --- INJECTION DU THÈME DYNAMIQUE ---
-        if (settings.theme_primary) {
-          document.body.style.setProperty('--primary', settings.theme_primary);
-        }
-        if (settings.theme_secondary) {
-          document.body.style.setProperty('--secondary', settings.theme_secondary);
-        }
+      this.apiService.getSettings().subscribe({
+        next: (settings) => {
+          if (settings.seo_title) {
+            this.titleService.setTitle(settings.seo_title);
+          }
+          if (settings.seo_description) {
+            this.metaService.updateTag({ name: 'description', content: settings.seo_description });
+          }
+          if (settings.seo_keywords) {
+            this.metaService.updateTag({ name: 'keywords', content: settings.seo_keywords });
+          }
+
+          // --- INJECTION DU THÈME DYNAMIQUE ---
+          if (settings.theme_primary) {
+            document.body.style.setProperty('--primary', settings.theme_primary);
+          }
+          if (settings.theme_secondary) {
+            document.body.style.setProperty('--secondary', settings.theme_secondary);
+          }
+        },
+        error: () => {},
       });
     }
   }
