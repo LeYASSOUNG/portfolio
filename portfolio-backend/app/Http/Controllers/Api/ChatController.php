@@ -58,33 +58,58 @@ class ChatController extends Controller
 
         $contents[] = ['role' => 'user', 'parts' => [['text' => $validated['message']]]];
 
-        $model = config('services.gemini.model', 'gemini-3.6-flash');
+        $primaryModel = config('services.gemini.model', 'gemini-3.6-flash');
+        $models = array_values(array_unique([
+            $primaryModel,
+            'gemini-2.5-flash',
+            'gemini-2.5-flash-lite',
+            'gemini-flash-latest',
+        ]));
 
-        try {
-            $response = Http::timeout(20)
-                ->retry(2, 400, throw: false)
-                ->withHeaders(['x-goog-api-key' => $apiKey])
-                ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", [
-                    'system_instruction' => ['parts' => [['text' => $this->systemPrompt()]]],
-                    'contents'           => $contents,
-                    'generationConfig'   => [
-                        'maxOutputTokens' => 700,
-                        'temperature'     => 0.6,
-                    ],
-                ]);
-        } catch (\Throwable $e) {
-            Log::error('Gemini API exception: ' . $e->getMessage());
-            return response()->json(['reply' => 'Le service est momentanément indisponible. Réessaie dans un instant !'], 503);
+        $payload = [
+            'system_instruction' => ['parts' => [['text' => $this->systemPrompt()]]],
+            'contents'           => $contents,
+            'generationConfig'   => [
+                'maxOutputTokens' => 700,
+                'temperature'     => 0.6,
+            ],
+        ];
+
+        $lastResponse = null;
+
+        foreach ($models as $model) {
+            try {
+                $response = Http::timeout(20)
+                    ->retry(1, 300, throw: false)
+                    ->withHeaders(['x-goog-api-key' => $apiKey])
+                    ->post("https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent", $payload);
+            } catch (\Throwable $e) {
+                Log::warning("Gemini API exception on {$model}: " . $e->getMessage());
+                continue;
+            }
+
+            $lastResponse = $response;
+            $text = data_get($response->json(), 'candidates.0.content.parts.0.text');
+
+            if ($response->successful() && $text) {
+                return response()->json(['reply' => trim($text)]);
+            }
+
+            if (in_array($response->status(), [429, 503], true)) {
+                Log::warning("Gemini API {$response->status()} on {$model}, trying fallback.");
+                continue;
+            }
+
+            break;
         }
 
-        $text = data_get($response->json(), 'candidates.0.content.parts.0.text');
-
-        if ($response->failed() || !$text) {
-            Log::error('Gemini API Error: ' . $response->body());
-            return response()->json(['reply' => 'Désolé, je n\'arrive pas à répondre pour le moment. Réessaie !'], 500);
-        }
-
-        return response()->json(['reply' => trim($text)]);
+        Log::error('Gemini API Error: ' . ($lastResponse ? $lastResponse->body() : 'All fallback models failed'));
+        $statusCode = ($lastResponse && in_array($lastResponse->status(), [429, 503], true)) ? 503 : 500;
+        return response()->json([
+            'reply' => $statusCode === 503
+                ? 'Le service est momentanément saturé. Réessaie dans quelques secondes !'
+                : 'Désolé, je n\'arrive pas à répondre pour le moment. Réessaie !',
+        ], $statusCode);
     }
 
     /**
