@@ -9,45 +9,40 @@ export interface ProjectCodeSnippet {
 
 export const PROJECT_SNIPPETS: Record<string, ProjectCodeSnippet> = {
   portfolio: {
-    filename: 'motion.service.ts',
+    filename: 'dashboard.component.ts',
     language: 'typescript',
-    shortCode: `export class MotionService {
-  readonly EASE = 'power3.out';
-  readonly DURATION = 0.75;
+    shortCode: `@Component({
+  selector: 'app-dashboard-stats',
+  standalone: true,
+})
+export class DashboardStatsComponent {
+  readonly projects = signal<ProjectItem[]>([]);
+  readonly total = computed(() => this.projects().length);
 
-  initSmoothScroll(): void {
-    if (!this.isBrowser || this.prefersReducedMotion()) return;
-    this.lenis = this.createLenis({ duration: 1.05, smoothWheel: true });
-    this.lenis.on('scroll', () => ScrollTrigger.update());
+  filterBy(category: string): ProjectItem[] {
+    return this.projects().filter((p) => p.category === category);
   }
 }`,
-    longCode: `@Injectable({ providedIn: 'root' })
-export class MotionService implements OnDestroy {
-  readonly EASE = 'power3.out';
-  readonly DURATION = 0.75;
-  readonly STAGGER = 0.08;
+    longCode: `@Component({
+  selector: 'app-dashboard-stats',
+  standalone: true,
+  templateUrl: './dashboard-stats.html',
+})
+export class DashboardStatsComponent {
+  readonly activeCategory = signal<'all' | 'angular' | 'fullstack'>('all');
+  readonly projects = signal<ProjectItem[]>([]);
 
-  initSmoothScroll(): void {
-    if (!this.isBrowser || this.prefersReducedMotion()) return;
-    this.ngZone.runOutsideAngular(() => {
-      this.lenis = this.createLenis({ duration: 1.05, smoothWheel: true });
-      this.lenis.on('scroll', (e) => {
-        ScrollTrigger.update();
-        this.emitVelocity(e.velocity);
-      });
-      gsap.ticker.add((time) => this.lenis?.raf(time * 1000));
-    });
-  }
+  readonly filteredProjects = computed(() => {
+    const cat = this.activeCategory();
+    return cat === 'all'
+      ? this.projects()
+      : this.projects().filter((item) => item.category === cat);
+  });
 
-  lock(): void {
-    this.lenis?.stop();
-    this.document.documentElement.classList.add('no-scroll');
-  }
-
-  unlock(): void {
-    this.lenis?.start();
-    this.document.documentElement.classList.remove('no-scroll');
-  }
+  readonly stats = computed(() => ({
+    total: this.projects().length,
+    visible: this.filteredProjects().length,
+  }));
 }`,
   },
   'yass-digital-lab': {
@@ -82,37 +77,34 @@ export function buildCatalogSummary(items: StoreCatalogItem[]) {
 }`,
   },
   'gestion-stock': {
-    filename: 'inventory.service.ts',
-    language: 'typescript',
-    shortCode: `export interface StockAlert {
-  sku: string;
-  remaining: number;
-  threshold: number;
-}
+    filename: 'inventory.routes.js',
+    language: 'javascript',
+    shortCode: `const express = require('express');
+const router = express.Router();
 
-export function getLowStockItems(items: StockAlert[]): StockAlert[] {
-  return items.filter((item) => item.remaining <= item.threshold);
-}`,
-    longCode: `export interface StockMovement {
-  sku: string;
-  delta: number;
-  reason: 'sale' | 'restock' | 'adjustment';
-}
+router.get('/alerts', async (req, res) => {
+  const lowStock = items.filter((item) => item.qty <= item.threshold);
+  return res.status(200).json({ count: lowStock.length, items: lowStock });
+});
 
-export function applyMovement(
-  currentQty: number,
-  movement: StockMovement,
-): number {
-  const next = currentQty + movement.delta;
-  if (next < 0) {
-    throw new Error(\`Stock insuffisant pour \${movement.sku}\`);
+module.exports = router;`,
+    longCode: `const express = require('express');
+const router = express.Router();
+
+// Exemple de route Node.js / Express pour la gestion des mouvements de stock
+router.post('/movements', async (req, res) => {
+  const { sku, delta, reason } = req.body;
+  if (!sku || typeof delta !== 'number') {
+    return res.status(400).json({ error: 'Parametres invalides' });
   }
-  return next;
-}
 
-export function computeReorderQty(current: number, target: number): number {
-  return Math.max(0, target - current);
-}`,
+  const nextQty = Math.max(0, (stockMap.get(sku) || 0) + delta);
+  stockMap.set(sku, nextQty);
+
+  return res.status(201).json({ sku, remaining: nextQty, reason });
+});
+
+module.exports = router;`,
   },
   promanager: {
     filename: 'ProjectController.php',
@@ -196,43 +188,37 @@ final class JobSearchController extends Controller
 }`,
   },
   quicklodge: {
-    filename: 'booking.service.ts',
-    language: 'typescript',
-    shortCode: `export interface BookingRequest {
-  roomId: string;
-  nights: number;
-  nightlyRate: number;
-}
+    filename: 'BookingController.java',
+    language: 'java',
+    shortCode: `@RestController
+@RequestMapping("/api/bookings")
+public class BookingController {
 
-export function calculateStayTotal(req: BookingRequest): number {
-  const subtotal = Math.max(1, req.nights) * req.nightlyRate;
-  return req.nights >= 7 ? Math.round(subtotal * 0.9) : subtotal;
+  @PostMapping("/quote")
+  public ResponseEntity<BookingQuote> quote(@RequestBody BookingRequest req) {
+    int nights = Math.max(1, req.nights());
+    double total = nights * req.nightlyRate();
+    return ResponseEntity.ok(new BookingQuote(req.roomId(), nights, total));
+  }
 }`,
-    longCode: `export interface BookingRequest {
-  roomId: string;
-  checkIn: string;
-  nights: number;
-  nightlyRate: number;
-}
+    longCode: `package com.quicklodge.booking;
 
-export interface BookingQuote {
-  roomId: string;
-  nights: number;
-  discountApplied: boolean;
-  totalAmount: number;
-}
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-export function createBookingQuote(req: BookingRequest): BookingQuote {
-  const nights = Math.max(1, req.nights);
-  const subtotal = nights * req.nightlyRate;
-  const discountApplied = nights >= 7;
+@RestController
+@RequestMapping("/api/bookings")
+public class BookingController {
 
-  return {
-    roomId: req.roomId,
-    nights,
-    discountApplied,
-    totalAmount: discountApplied ? Math.round(subtotal * 0.9) : subtotal,
-  };
+  @PostMapping("/quote")
+  public ResponseEntity<BookingQuote> createQuote(@RequestBody BookingRequest req) {
+    int nights = Math.max(1, req.nights());
+    double subtotal = nights * req.nightlyRate();
+    boolean discount = nights >= 7;
+    double total = discount ? Math.round(subtotal * 0.9) : subtotal;
+
+    return ResponseEntity.ok(new BookingQuote(req.roomId(), nights, discount, total));
+  }
 }`,
   },
   shopafrica: {
@@ -271,8 +257,18 @@ export function resolveProjectSnippet(slug: string, language: CodeLanguage): Pro
   if (PROJECT_SNIPPETS[slug]) {
     return PROJECT_SNIPPETS[slug];
   }
+  const defaultFilename =
+    language === 'php'
+      ? 'Service.php'
+      : language === 'java'
+        ? 'Controller.java'
+        : language === 'javascript'
+          ? 'routes.js'
+          : language === 'json'
+            ? 'config.json'
+            : 'module.ts';
   return {
-    filename: language === 'php' ? 'Service.php' : language === 'json' ? 'config.json' : 'module.ts',
+    filename: defaultFilename,
     language,
     shortCode: PROJECT_SNIPPETS['portfolio'].shortCode,
     longCode: PROJECT_SNIPPETS['portfolio'].longCode,

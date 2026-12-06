@@ -147,6 +147,10 @@ export class Hero implements AfterViewInit, OnDestroy {
         if (statsWrap && stats.length > 0) {
           stats.forEach((stat) => {
             const target = parseInt(stat.dataset['target'] || '0', 10);
+            if (target <= 0) {
+              stat.textContent = `${target}+`;
+              return;
+            }
             const counter = { val: 0 };
             gsap.to(counter, {
               val: target,
@@ -159,6 +163,9 @@ export class Hero implements AfterViewInit, OnDestroy {
               },
               onUpdate: () => {
                 stat.textContent = `${Math.round(counter.val)}+`;
+              },
+              onComplete: () => {
+                stat.textContent = `${target}+`;
               },
             });
           });

@@ -38,7 +38,7 @@ export class BlogPost implements OnInit {
         this.seo.setStandardMetaAndOpenGraph(
           data.title + ' - Yassoungo Diarrassouba',
           snippet,
-          data.image || 'Assets/images/default-og.png'
+          data.image
         );
 
         data.content = marked.parse(contentStr) as string;

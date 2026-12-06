@@ -1,4 +1,4 @@
-export type CodeLanguage = 'typescript' | 'php' | 'json';
+export type CodeLanguage = 'typescript' | 'javascript' | 'java' | 'php' | 'json';
 
 export interface ProjectMediaConfig {
   slug: string;
@@ -60,7 +60,7 @@ export const PROJECT_MEDIA_MAP: Record<string, ProjectMediaConfig> = {
   },
   'gestion-stock': {
     slug: 'gestion-stock',
-    language: 'typescript',
+    language: 'javascript',
     hasPreviewVideo: false,
     hasDemoVideo: false,
   },
@@ -78,7 +78,7 @@ export const PROJECT_MEDIA_MAP: Record<string, ProjectMediaConfig> = {
   },
   quicklodge: {
     slug: 'quicklodge',
-    language: 'typescript',
+    language: 'java',
     hasPreviewVideo: false,
     hasDemoVideo: false,
   },
@@ -101,13 +101,20 @@ export function slugifyProjectName(name: string): string {
 
 export function resolveProjectMedia(title: string, repo = ''): ProjectMediaConfig {
   const haystack = `${repo} ${title}`.toLowerCase();
+  const slug = slugifyProjectName(title);
+  if (haystack.includes('gestion de stock') || slug.includes('gestion-de-stock')) {
+    return PROJECT_MEDIA_MAP['gestion-stock'];
+  }
   for (const key of Object.keys(PROJECT_MEDIA_MAP)) {
     if (haystack.includes(key)) {
       return PROJECT_MEDIA_MAP[key];
     }
   }
-  const slug = slugifyProjectName(title);
-  const language: CodeLanguage = haystack.includes('php') || haystack.includes('laravel') ? 'php' : 'typescript';
+  const language: CodeLanguage = haystack.includes('php') || haystack.includes('laravel')
+    ? 'php'
+    : haystack.includes('java') || haystack.includes('spring')
+      ? 'java'
+      : 'typescript';
   return {
     slug,
     language,
