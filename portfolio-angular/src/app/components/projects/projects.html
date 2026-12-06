@@ -137,9 +137,7 @@
                       rel="noopener noreferrer"
                       class="overlay-link magnetic"
                       [attr.aria-label]="
-                        'Code source \u2014 ' +
-                        project.title +
-                        ' (GitHub, nouvelle fen\u00eatre)'
+                        project.title + ' — ' + translation.translate('projects.source_code_aria')
                       "
                     >
                       <i class="fab fa-github" aria-hidden="true"></i>
@@ -153,9 +151,7 @@
                       rel="noopener noreferrer"
                       class="overlay-link magnetic"
                       [attr.aria-label]="
-                        'D\u00e9mo live \u2014 ' +
-                        project.title +
-                        ' (nouvelle fen\u00eatre)'
+                        project.title + ' — ' + translation.translate('projects.live_demo_aria')
                       "
                     >
                       <i class="fas fa-external-link-alt" aria-hidden="true"></i>
@@ -184,7 +180,7 @@
             <div class="project-content">
               <h3 class="project-title">{{ project.title }}</h3>
               <p class="project-desc">{{ project.description }}</p>
-              <div class="project-tags" role="list" aria-label="Technologies utilisées">
+              <div class="project-tags" role="list" [attr.aria-label]="translation.translate('projects.technologies_used')">
                 @for (tag of project.tags; track tag) {
                   <span
                     class="tag-pill"
@@ -231,9 +227,7 @@
                   rel="noopener noreferrer"
                   class="project-action-btn"
                   [attr.aria-label]="
-                    'Code source de ' +
-                    project.title +
-                    ' sur GitHub (nouvelle fen\u00eatre)'
+                    project.title + ' — ' + translation.translate('projects.source_code_aria')
                   "
                 >
                   <i class="fab fa-github" aria-hidden="true"></i> {{ translation.translate('projects.code') }}
@@ -246,9 +240,7 @@
                     rel="noopener noreferrer"
                     class="project-action-btn project-action-btn--demo"
                     [attr.aria-label]="
-                      'Voir la d\u00e9mo de ' +
-                      project.title +
-                      ' (nouvelle fen\u00eatre)'
+                      project.title + ' — ' + translation.translate('projects.live_demo_aria')
                     "
                   >
                     <i class="fas fa-external-link-alt" aria-hidden="true"></i>

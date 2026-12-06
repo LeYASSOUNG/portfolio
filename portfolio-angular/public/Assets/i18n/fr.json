@@ -135,7 +135,10 @@
     "view_demo": "Voir la démo",
     "close_demo": "Fermer la démo",
     "demo_modal_label": "Aperçu et démonstration du projet",
-    "code_preview_label": "Extrait de code du projet"
+    "code_preview_label": "Extrait de code du projet",
+    "source_code_aria": "Code source sur GitHub (nouvelle fenêtre)",
+    "live_demo_aria": "Démo en ligne (nouvelle fenêtre)",
+    "technologies_used": "Technologies utilisées"
   },
   "contact": {
     "title": "Contact",

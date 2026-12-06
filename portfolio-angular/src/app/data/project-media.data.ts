@@ -48,9 +48,9 @@ export const PROJECT_MEDIA_MAP: Record<string, ProjectMediaConfig> = {
     hasPreviewVideo: true,
     hasDemoVideo: true,
     previewWebm: '',
-    previewPoster: 'Assets/images/portfo image-1.png',
+    previewPoster: 'Assets/images/portfo-image-1.webp',
     demoWebm: '',
-    demoPoster: 'Assets/images/portfo image-1.png',
+    demoPoster: 'Assets/images/portfo-image-1.webp',
   },
   'yass-digital-lab': {
     slug: 'yass-digital-lab',

@@ -143,16 +143,16 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
     const t = (title || '').toLowerCase();
 
     if (r.includes('quicklodge') || t.includes('quicklodge')) {
-      return ['Assets/images/quicklodge_1.png', 'Assets/images/quicklodge_2.png'];
+      return ['Assets/images/quicklodge_1.webp', 'Assets/images/quicklodge_2.webp'];
     }
     if (r.includes('yass-digital-lab') || t.includes('yass digital')) {
-      return ['Assets/images/lumina_1.png', 'Assets/images/lumina_2.png'];
+      return ['Assets/images/lumina_1.webp', 'Assets/images/lumina_2.webp'];
     }
     if (r.includes('portfolio') || t.includes('portfolio')) {
-      return ['Assets/images/portfo image-1.png', 'Assets/images/lumina_1.png'];
+      return ['Assets/images/portfo-image-1.webp', 'Assets/images/lumina_1.webp'];
     }
     if (r.includes('gestion-stock') || t.includes('gestion-stock') || t.includes('gestion de stock')) {
-      return ['Assets/images/midnight_1.png', 'Assets/images/midnight_2.png'];
+      return ['Assets/images/midnight_1.webp', 'Assets/images/midnight_2.webp'];
     }
     if (image) {
       return [image];
