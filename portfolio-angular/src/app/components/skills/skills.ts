@@ -43,14 +43,17 @@ export class Skills implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.apiService.getSkills().subscribe((data) => {
-      this.skills.set(data);
-      if (this.isBrowser && data.length > 0) {
-        requestAnimationFrame(() => {
-          this.animateSkillBars();
-          this.motion.refresh();
-        });
-      }
+    this.apiService.getSkills().subscribe({
+      next: (data) => {
+        this.skills.set(data);
+        if (this.isBrowser && data.length > 0) {
+          requestAnimationFrame(() => {
+            this.animateSkillBars();
+            this.motion.refresh();
+          });
+        }
+      },
+      error: () => {},
     });
   }
 

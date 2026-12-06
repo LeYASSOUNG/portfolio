@@ -47,21 +47,30 @@ export class Company implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.apiService.getSettings().subscribe((data) => this.settings.set(data));
-    this.apiService.getCompanyServices().subscribe((data) => {
-      this.services.set(data);
-      if (this.isBrowser && data.length > 0) {
-        requestAnimationFrame(() => {
-          this.animateServices();
-          this.motion.refresh();
-        });
-      }
+    this.apiService.getSettings().subscribe({
+      next: (data) => this.settings.set(data),
+      error: () => {},
     });
-    this.apiService.getTestimonials().subscribe((data) => {
-      this.testimonials.set(data);
-      if (this.isBrowser) {
-        requestAnimationFrame(() => this.motion.refresh());
-      }
+    this.apiService.getCompanyServices().subscribe({
+      next: (data) => {
+        this.services.set(data);
+        if (this.isBrowser && data.length > 0) {
+          requestAnimationFrame(() => {
+            this.animateServices();
+            this.motion.refresh();
+          });
+        }
+      },
+      error: () => {},
+    });
+    this.apiService.getTestimonials().subscribe({
+      next: (data) => {
+        this.testimonials.set(data);
+        if (this.isBrowser) {
+          requestAnimationFrame(() => this.motion.refresh());
+        }
+      },
+      error: () => {},
     });
   }
 
