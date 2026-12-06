@@ -43,9 +43,9 @@ export class TiltDirective implements AfterViewInit, OnDestroy {
     const { signal } = this.abortController;
 
     this.ngZone.runOutsideAngular(() => {
-      gsap.set(host, { transformPerspective: 900 });
-      const rotX = gsap.quickTo(host, 'rotateX', { duration: 0.35, ease: this.motion.EASE });
-      const rotY = gsap.quickTo(host, 'rotateY', { duration: 0.35, ease: this.motion.EASE });
+      gsap.set(host, { transformPerspective: 900, rotationX: 0, rotationY: 0 });
+      const rotX = gsap.quickTo(host, 'rotationX', { duration: 0.35, ease: this.motion.EASE });
+      const rotY = gsap.quickTo(host, 'rotationY', { duration: 0.35, ease: this.motion.EASE });
 
       if (this.appTiltSpotlight()) {
         host.classList.add('tilt-spotlight');
