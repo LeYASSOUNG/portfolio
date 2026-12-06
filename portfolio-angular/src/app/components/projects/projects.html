@@ -144,7 +144,7 @@
                       <span>{{ translation.translate('projects.code') }}</span>
                     </a>
                   }
-                  @if (project.demoUrl && project.demoUrl !== '#') {
+                  @if (project.demoUrl && project.demoUrl !== '#' && project.demoUrl !== project.githubUrl) {
                     <a
                       [href]="project.demoUrl"
                       target="_blank"
@@ -231,7 +231,7 @@
                   <i class="fab fa-github" aria-hidden="true"></i> {{ translation.translate('projects.code') }}
                 </a>
                 }
-                @if (project.demoUrl && project.demoUrl !== '#') {
+                @if (project.demoUrl && project.demoUrl !== '#' && project.demoUrl !== project.githubUrl) {
                   <a
                     [href]="project.demoUrl"
                     target="_blank"

@@ -53,8 +53,29 @@ export class Company implements OnInit, OnDestroy {
     });
     this.apiService.getCompanyServices().subscribe({
       next: (data) => {
-        this.services.set(data);
-        if (this.isBrowser && data.length > 0) {
+        const seen = new Set<string>();
+        const cleaned = (Array.isArray(data) ? data : [])
+          .filter((svc) => {
+            const key = (svc?.title || '').trim().toLowerCase();
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
+          .map((svc) => {
+            const rawTags = (svc as { tags?: unknown }).tags;
+            return {
+              ...svc,
+              tags: (Array.isArray(rawTags) ? rawTags : []).filter(
+                (tag): tag is string =>
+                  typeof tag === 'string' &&
+                  tag.trim().length > 0 &&
+                  tag.trim().length <= 28 &&
+                  !/poste\s*:|entreprise\s*:/i.test(tag),
+              ),
+            };
+          });
+        this.services.set(cleaned);
+        if (this.isBrowser && cleaned.length > 0) {
           requestAnimationFrame(() => {
             this.animateServices();
             this.motion.refresh();

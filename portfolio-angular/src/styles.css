@@ -10,10 +10,6 @@ html, body {
   max-width: 100%;
 }
 
-body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brands):not(.fa-regular) {
-  font-family: 'Times New Roman', serif;
-}
-
 /* ============================================================
    ACCESSIBILITÃ‰ GLOBALE
    ============================================================ */
@@ -125,6 +121,11 @@ body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brand
 .pwa-install-actions {
   display: flex;
   gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.pwa-install-actions button {
+  white-space: nowrap;
 }
 
 .btn-sm {
@@ -534,4 +535,39 @@ section[id] {
     filter: blur(36px);
     opacity: 0.22;
   }
+
+  .pwa-install-banner {
+    bottom: 88px;
+    width: calc(100% - 24px);
+  }
+}
+
+/* Global button icon spacing & contrast */
+.btn-primary,
+.btn-outline,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+html.dark .btn-outline,
+body:not(.light-theme) .btn-outline {
+  color: var(--text, #f8fafc);
+  border-color: rgba(129, 140, 248, 0.55);
+  background: rgba(99, 102, 241, 0.12);
+}
+
+/* Mobile drawer: solid background & above Chatbot FAB */
+.mobile-menu,
+.mobile-menu-inner {
+  background: rgba(9, 13, 22, 0.98) !important;
+  position: relative;
+  z-index: 10001;
+}
+
+body.light-theme .mobile-menu,
+body.light-theme .mobile-menu-inner {
+  background: rgba(255, 255, 255, 0.98) !important;
 }
