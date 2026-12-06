@@ -26,14 +26,11 @@
               }
             ],
             "styles": [
-              "node_modules/swiper/swiper-bundle.min.css",
               "public/Assets/css/all.min.css",
               "public/Assets/css/style.css",
               "src/styles.css"
             ],
-            "scripts": [
-              "node_modules/swiper/swiper-bundle.min.js"
-            ],
+            "scripts": [],
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {

@@ -1,4 +1,8 @@
 /* herald-disable max_file_lines */
+@import 'swiper/css';
+@import 'swiper/css/navigation';
+@import 'swiper/css/pagination';
+
 /* ── Projects Loader ─────────────────────────────────────────── */
 .projects-loader {
   display: flex;

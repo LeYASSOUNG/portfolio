@@ -5,8 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TranslationService } from '../../services/translation.service';
 import { GithubService, RepoStats } from '../../services/github';
-import { Swiper } from 'swiper';
-import { Navigation, Pagination } from 'swiper/modules';
+import type { Swiper } from 'swiper';
 import { ApiService } from '../../services/api.service';
 import { MotionService } from '../../services/motion.service';
 import { RevealDirective } from '../../directives/reveal.directive';
@@ -394,27 +393,33 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
     this.swiperTimer = setTimeout(() => this.initSwipers(), 200);
   }
 
-  private initSwipers() {
+  private async initSwipers() {
     this.destroySwipers();
-    {
-      this.host.nativeElement.querySelectorAll('.project-glass-card').forEach((card) => {
-        const swiperContainer = card.querySelector('.project-inner-swiper') as HTMLElement;
-        if (!swiperContainer) return;
-        const nextEl = card.querySelector('.swiper-button-next') as HTMLElement;
-        const prevEl = card.querySelector('.swiper-button-prev') as HTMLElement;
-        const paginationEl = card.querySelector('.project-img-pagination') as HTMLElement;
+    const cards = this.host.nativeElement.querySelectorAll('.project-glass-card');
+    if (cards.length === 0) return;
 
-        const instance = new Swiper(swiperContainer, {
-          modules: [Navigation, Pagination],
-          slidesPerView: 1,
-          loop: false,
-          nested: true,
-          touchReleaseOnEdges: true,
-          navigation: { nextEl, prevEl },
-          pagination: { el: paginationEl, clickable: true },
-        });
-        this.swiperInstances.push(instance);
+    const [{ Swiper }, { Navigation, Pagination }] = await Promise.all([
+      import('swiper'),
+      import('swiper/modules'),
+    ]);
+
+    cards.forEach((card) => {
+      const swiperContainer = card.querySelector('.project-inner-swiper') as HTMLElement;
+      if (!swiperContainer) return;
+      const nextEl = card.querySelector('.swiper-button-next') as HTMLElement;
+      const prevEl = card.querySelector('.swiper-button-prev') as HTMLElement;
+      const paginationEl = card.querySelector('.project-img-pagination') as HTMLElement;
+
+      const instance = new Swiper(swiperContainer, {
+        modules: [Navigation, Pagination],
+        slidesPerView: 1,
+        loop: false,
+        nested: true,
+        touchReleaseOnEdges: true,
+        navigation: { nextEl, prevEl },
+        pagination: { el: paginationEl, clickable: true },
       });
-    }
+      this.swiperInstances.push(instance);
+    });
   }
 }
