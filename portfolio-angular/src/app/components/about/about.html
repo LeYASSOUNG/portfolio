@@ -89,11 +89,15 @@
             </div>
             <h4>LeYASSOUNG</h4>
             <div class="github-stats-row">
-              <div class="gh-stat"><i class="fas fa-users"></i> {{ githubStats().user.followers }} Followers</div>
-              <div class="gh-stat"><i class="fas fa-book"></i> {{ githubStats().user.public_repos }} Repos</div>
-              <div class="gh-stat"><i class="fas fa-star"></i> {{ githubStats().total_stars }} Stars</div>
+              @if (githubStats().user.followers > 0) {
+                <div class="gh-stat"><i class="fas fa-users" aria-hidden="true"></i> {{ githubStats().user.followers }} Followers</div>
+              }
+              <div class="gh-stat"><i class="fas fa-book" aria-hidden="true"></i> {{ githubStats().user.public_repos }} Repos</div>
+              @if (githubStats().total_stars > 0) {
+                <div class="gh-stat"><i class="fas fa-star" aria-hidden="true"></i> {{ githubStats().total_stars }} Stars</div>
+              }
             </div>
-            <a [href]="githubStats().user.html_url" target="_blank" class="btn-outline mt-15">Voir le profil GitHub</a>
+            <a [href]="githubStats().user.html_url" target="_blank" rel="noopener noreferrer" class="btn-outline mt-15">Voir le profil GitHub</a>
           </div>
 
           <!-- Top Repos -->
@@ -103,8 +107,12 @@
                 <h5><a [href]="repo.html_url" target="_blank"><i class="fas fa-bookmark"></i> {{ repo.name }}</a></h5>
                 <p>{{ repo.description || 'Aucune description fournie.' }}</p>
                 <div class="repo-meta">
-                  <span class="repo-lang"><i class="fas fa-circle"></i> {{ repo.language || 'N/A' }}</span>
-                  <span class="repo-stars"><i class="fas fa-star"></i> {{ repo.stars }}</span>
+                  @if (repo.language) {
+                    <span class="repo-lang"><i class="fas fa-circle" aria-hidden="true"></i> {{ repo.language }}</span>
+                  }
+                  @if (repo.stars > 0) {
+                    <span class="repo-stars"><i class="fas fa-star" aria-hidden="true"></i> {{ repo.stars }}</span>
+                  }
                 </div>
               </div>
             }

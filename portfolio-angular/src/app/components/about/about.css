@@ -25,6 +25,17 @@
   align-items: center;
 }
 
+.github-profile-card .btn-outline {
+  color: var(--text, #f8fafc);
+  border-color: rgba(129, 140, 248, 0.55);
+  background: rgba(99, 102, 241, 0.14);
+}
+
+.github-profile-card .btn-outline:hover {
+  color: #ffffff;
+  border-color: transparent;
+}
+
 .github-avatar-wrapper {
   width: 120px;
   height: 120px;
