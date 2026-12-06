@@ -423,7 +423,7 @@ body.light-theme .tilt-spotlight::after {
 }
 
 .hero-bg-video.is-ready {
-  opacity: 0.48;
+  opacity: 0.85;
 }
 
 .hero-video-overlay {
@@ -431,15 +431,15 @@ body.light-theme .tilt-spotlight::after {
   inset: 0;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--bg-body, #090d16) 72%, transparent) 0%,
-    color-mix(in srgb, var(--bg-body, #090d16) 45%, transparent) 50%,
-    var(--bg-body, #090d16) 100%
+    color-mix(in srgb, var(--bg-body, #090d16) 35%, transparent) 0%,
+    color-mix(in srgb, var(--bg-body, #090d16) 15%, transparent) 50%,
+    var(--bg-body, #090d16) 95%
   );
 }
 
 html:not(.dark) .hero-bg-video.is-ready,
 body.light-theme .hero-bg-video.is-ready {
-  opacity: 0.28;
+  opacity: 0.45;
 }
 
 html:not(.dark) .hero-video-overlay,

@@ -79,13 +79,10 @@ export class LazyVideoDirective implements AfterViewInit, OnDestroy {
     const { signal } = this.abortController;
 
     this.ngZone.runOutsideAngular(() => {
-      video.addEventListener(
-        'canplay',
-        () => {
-          video.classList.add('is-ready');
-        },
-        { passive: true, signal },
-      );
+      const markReady = () => video.classList.add('is-ready');
+      video.addEventListener('loadeddata', markReady, { passive: true, signal });
+      video.addEventListener('canplay', markReady, { passive: true, signal });
+      video.addEventListener('playing', markReady, { passive: true, signal });
 
       video.addEventListener(
         'error',
@@ -131,7 +128,11 @@ export class LazyVideoDirective implements AfterViewInit, OnDestroy {
   playPreview(): void {
     if (!this.isBrowser || this.disabled) return;
     this.loadSources();
-    this.safePlay(this.el.nativeElement);
+    const video = this.el.nativeElement;
+    if (video.readyState >= 2) {
+      video.classList.add('is-ready');
+    }
+    this.safePlay(video);
   }
 
   pausePreview(): void {

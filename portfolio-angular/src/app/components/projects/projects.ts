@@ -169,7 +169,32 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
         catchError(() => {
           this.loadError.set(true);
           this.isLoading.set(false);
-          return of([] as any[]);
+          return of([
+            {
+              id: 1,
+              title: 'Midnight Aurora Portfolio',
+              description: 'Portfolio Full Stack Angular SSR, GSAP, Lenis & Laravel.',
+              github: 'https://github.com/LeYASSOUNG/portfolio',
+              link: '#',
+              category: 'angular',
+            },
+            {
+              id: 2,
+              title: 'QuickLodge Hotel Platform',
+              description: 'Plateforme de réservation touristique et gestion hôtelière.',
+              github: 'https://github.com/LeYASSOUNG/quicklodge',
+              link: '#',
+              category: 'fullstack',
+            },
+            {
+              id: 3,
+              title: 'Yass Digital Lab',
+              description: 'Vitrine studio et services web modernes.',
+              github: '',
+              link: '#',
+              category: 'uiux',
+            },
+          ] as any[]);
         }),
       )
       .subscribe(async (apiProjects: any[]) => {
