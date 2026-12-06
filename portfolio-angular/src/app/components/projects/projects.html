@@ -162,7 +162,7 @@
               </div>
 
               <!-- GitHub Stats Badge -->
-              @if (project.stats) {
+              @if (project.stats && (project.stats.stars > 0 || project.stats.forks > 0)) {
                 <div class="github-stats-badge" [attr.aria-label]="translation.translate('projects.github_stats')">
                   <span class="stat-item">
                     <i class="fas fa-star" aria-hidden="true"></i>

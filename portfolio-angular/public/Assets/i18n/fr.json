@@ -93,17 +93,17 @@
   },
   "game": {
     "title": "Puzzle des langages",
-    "subtitle": "Trouve les langages de programmation caches dans la grille.",
+    "subtitle": "Trouve les langages de programmation cachés dans la grille.",
     "progress": "Progression",
     "clear": "Effacer",
     "new": "Nouvelle grille",
-    "hint": "Clique une lettre de depart puis une lettre d arrivee en ligne droite.",
-    "ready": "Selectionne le debut d un mot.",
+    "hint": "Clique une lettre de départ puis une lettre d'arrivée en ligne droite.",
+    "ready": "Sélectionne le début d'un mot.",
     "pick_end": "Choisis maintenant la lettre de fin.",
-    "invalid_line": "Selection invalide: reste sur une ligne droite.",
+    "invalid_line": "Sélection invalide : reste sur une ligne droite.",
     "not_word": "Ce mot ne fait pas partie de la liste.",
-    "word_found": "Bien joue ! {word} trouve.",
-    "completed": "Bravo ! Tous les langages ont ete trouves."
+    "word_found": "Bien joué ! {word} trouvé.",
+    "completed": "Bravo ! Tous les langages ont été trouvés."
   },
   "projects": {
     "title": "Mes Projets",

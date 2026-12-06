@@ -23,6 +23,19 @@ const TS_KEYWORDS = new Set([
   'void', 'readonly', 'private', 'public', 'async', 'await', 'true', 'false', 'null',
 ]);
 
+const JS_KEYWORDS = new Set([
+  'import', 'from', 'export', 'const', 'let', 'var', 'function', 'return',
+  'if', 'else', 'for', 'of', 'in', 'new', 'throw', 'async', 'await',
+  'true', 'false', 'null', 'try', 'catch', 'require', 'module', 'typeof',
+]);
+
+const JAVA_KEYWORDS = new Set([
+  'package', 'import', 'public', 'private', 'protected', 'class', 'interface',
+  'record', 'extends', 'implements', 'final', 'static', 'void', 'return',
+  'if', 'else', 'for', 'new', 'throw', 'throws', 'try', 'catch', 'var',
+  'true', 'false', 'null', 'this', 'super', 'int', 'long', 'double', 'boolean',
+]);
+
 const PHP_KEYWORDS = new Set([
   'namespace', 'use', 'final', 'class', 'extends', 'public', 'private',
   'function', 'return', 'fn', 'new', 'if', 'else', 'true', 'false', 'null',
@@ -39,9 +52,18 @@ function highlightLine(line: string, lang: CodeLanguage): string {
   const escaped = escapeHtml(line);
   if (!escaped) return '&nbsp;';
 
-  const keywords = lang === 'php' ? PHP_KEYWORDS : lang === 'typescript' ? TS_KEYWORDS : null;
+  const keywords =
+    lang === 'php'
+      ? PHP_KEYWORDS
+      : lang === 'java'
+        ? JAVA_KEYWORDS
+        : lang === 'javascript'
+          ? JS_KEYWORDS
+          : lang === 'typescript'
+            ? TS_KEYWORDS
+            : null;
   const tokenRegex =
-    /(\/\/.*$|\/\*[\s\S]*?\*\/|'(?:\\.|[^'])*'|"(?:\\.|[^"])*"|`(?:\\.|[^`])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+    /(\/\/.*$|\/\*[\s\S]*?\*\/|'(?:\\.|[^'])*'|"(?:\\.|[^"])*"|`(?:\\.|[^`])*`|@[A-Za-z_][A-Za-z0-9_]*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
 
   return escaped.replace(tokenRegex, (token) => {
     if (token.startsWith('//') || token.startsWith('/*')) {
@@ -49,6 +71,9 @@ function highlightLine(line: string, lang: CodeLanguage): string {
     }
     if (token.startsWith("'") || token.startsWith('"') || token.startsWith('`')) {
       return `<span class="tok-str">${token}</span>`;
+    }
+    if (token.startsWith('@')) {
+      return `<span class="tok-kw">${token}</span>`;
     }
     if (/^\d/.test(token)) {
       return `<span class="tok-num">${token}</span>`;

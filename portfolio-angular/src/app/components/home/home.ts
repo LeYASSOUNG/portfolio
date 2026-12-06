@@ -25,8 +25,7 @@ export class Home {
   ngOnInit() {
     this.seo.setStandardMetaAndOpenGraph(
       'Yassoungo Diarrassouba - Développeur Full Stack',
-      'Portfolio de Yassoungo Diarrassouba, expert Angular et Laravel. Découvrez mes projets, mon parcours et mon blog !',
-      'Assets/images/hero-bg.jpg'
+      'Portfolio de Yassoungo Diarrassouba, expert Angular et Laravel. Découvrez mes projets, mon parcours et mon blog !'
     );
   }
 

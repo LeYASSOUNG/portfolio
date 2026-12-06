@@ -499,3 +499,7 @@ body.light-theme {
 .project-code-preview {
   margin: 0.75rem 0 1rem;
 }
+
+.stat-number {
+  font-variant-numeric: tabular-nums;
+}
