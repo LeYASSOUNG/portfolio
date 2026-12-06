@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from '../services/api.service';
 import { environment } from '../../environments/environment';
-import { catchError, throwError } from 'rxjs';
+import { catchError, throwError, timeout } from 'rxjs';
 
 /**
  * Intercepteur HTTP global.
@@ -22,7 +22,12 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : req;
 
-  return next(authReq).pipe(
+  const shouldTimeout = isApiRequest && (req.method === 'GET' || req.url.includes('/analytics'));
+  const stream$ = shouldTimeout
+    ? next(authReq).pipe(timeout(6000))
+    : next(authReq);
+
+  return stream$.pipe(
     catchError((error: HttpErrorResponse) => {
       if (error.status === 401) {
         // Token expiré ou invalide : nettoyage et redirection

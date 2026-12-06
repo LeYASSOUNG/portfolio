@@ -4,14 +4,6 @@
   position: relative;
 }
 
-/* ── Fail-safe Visibility ───────────────────────────────────────── */
-.company-section .reveal,
-.company-section .reveal.visible {
-  opacity: 1 !important;
-  transform: none !important;
-  visibility: visible !important;
-}
-
 /* ── Hero Card ─────────────────────────────────────────────────── */
 .company-hero-card {
   padding: 3rem 2.5rem;

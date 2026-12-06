@@ -39,7 +39,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   private isMagnetic = false;
   private magneticTarget: HTMLElement | null = null;
 
-  private animationFrameId: number | null = null; // ID de la boucle d'animation
+  private cursorTicker: (() => void) | null = null;
   private isBrowser: boolean; // Flag pour éviter les erreurs de DOM sur le serveur (SSR)
 
   /** Stocke les AbortControllers pour nettoyer les event listeners entre navigations */
@@ -75,24 +75,28 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         takeUntilDestroyed(this.destroyRef)
       ).subscribe((event) => {
         // Tracking Analytics
-        this.apiService.trackView(event.urlAfterRedirects).subscribe();
+        this.apiService.trackView(event.urlAfterRedirects).subscribe({ error: () => {} });
         
         // Transition de route GSAP (transform + opacity uniquement)
         const mainEl = this.document.getElementById('main-content');
-        if (mainEl && !this.motion.prefersReducedMotion() && this.hasNavigatedOnce) {
-          this.ngZone.runOutsideAngular(() => {
-            gsap.fromTo(
-              mainEl,
-              { opacity: 0, y: 12 },
-              { opacity: 1, y: 0, duration: 0.6, ease: this.motion.EASE, clearProps: 'transform' },
-            );
-          });
+        if (this.hasNavigatedOnce) {
+          if (!event.urlAfterRedirects.includes('#')) {
+            this.motion.scrollToTop();
+          }
+          if (mainEl && !this.motion.prefersReducedMotion()) {
+            this.ngZone.runOutsideAngular(() => {
+              gsap.fromTo(
+                mainEl,
+                { opacity: 0, y: 12 },
+                { opacity: 1, y: 0, duration: 0.6, ease: this.motion.EASE, clearProps: 'transform' },
+              );
+            });
+          }
         }
         this.hasNavigatedOnce = true;
 
         // Petit délai pour laisser le temps au DOM de s'injecter
         setTimeout(() => {
-          this.initObservers();
           this.setupInteractions(); // Réattache le curseur magnétique aux nouveaux éléments
           this.motion.refresh();
         }, 150);
@@ -102,24 +106,27 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
 
   ngOnInit() {
     if (this.isBrowser) {
-      this.apiService.getSettings().subscribe(settings => {
-        if (settings.seo_title) {
-          this.titleService.setTitle(settings.seo_title);
-        }
-        if (settings.seo_description) {
-          this.metaService.updateTag({ name: 'description', content: settings.seo_description });
-        }
-        if (settings.seo_keywords) {
-          this.metaService.updateTag({ name: 'keywords', content: settings.seo_keywords });
-        }
-        
-        // --- INJECTION DU THÈME DYNAMIQUE ---
-        if (settings.theme_primary) {
-          document.body.style.setProperty('--primary', settings.theme_primary);
-        }
-        if (settings.theme_secondary) {
-          document.body.style.setProperty('--secondary', settings.theme_secondary);
-        }
+      this.apiService.getSettings().subscribe({
+        next: (settings) => {
+          if (settings.seo_title) {
+            this.titleService.setTitle(settings.seo_title);
+          }
+          if (settings.seo_description) {
+            this.metaService.updateTag({ name: 'description', content: settings.seo_description });
+          }
+          if (settings.seo_keywords) {
+            this.metaService.updateTag({ name: 'keywords', content: settings.seo_keywords });
+          }
+
+          // --- INJECTION DU THÈME DYNAMIQUE ---
+          if (settings.theme_primary) {
+            document.body.style.setProperty('--primary', settings.theme_primary);
+          }
+          if (settings.theme_secondary) {
+            document.body.style.setProperty('--secondary', settings.theme_secondary);
+          }
+        },
+        error: () => {},
       });
     }
   }
@@ -134,6 +141,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     const body = this.document.body;
     body.classList.add('js-ready');
 
+    this.motion.observePageHeight();
     this.motion.initSmoothScroll();
     this.motion.initScrollProgress(this.document.getElementById('scrollIndicator'));
     this.runPreloader();
@@ -145,7 +153,6 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       this.initCursor();
       this.setupInteractions();
     }
-    this.initObservers();
     this.setupWindowListeners(!skipCustomCursor);
   }
 
@@ -160,11 +167,13 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     }
 
     this.showPreloader.set(true);
+    this.motion.lock();
 
     requestAnimationFrame(() => {
       const el = this.document.getElementById('sitePreloader');
       if (!el) {
         this.showPreloader.set(false);
+        this.motion.unlock();
         return;
       }
       const monogram = el.querySelector('.preloader-monogram');
@@ -173,7 +182,11 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
       this.ngZone.runOutsideAngular(() => {
         const tl = gsap.timeline({
           defaults: { ease: this.motion.EASE },
-          onComplete: () => this.ngZone.run(() => this.showPreloader.set(false)),
+          onComplete: () =>
+            this.ngZone.run(() => {
+              this.showPreloader.set(false);
+              this.motion.unlock();
+            }),
         });
         if (monogram) {
           tl.fromTo(monogram, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45 });
@@ -214,13 +227,12 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         dot.style.left = this.mx + 'px';
         dot.style.top = this.my + 'px';
       }
-
-      this.animationFrameId = requestAnimationFrame(steps);
     };
 
     if (cur || dot) {
+      this.cursorTicker = steps;
       this.ngZone.runOutsideAngular(() => {
-        this.animationFrameId = requestAnimationFrame(steps);
+        gsap.ticker.add(steps);
       });
     }
   }
@@ -265,44 +277,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   }
 
   /**
-   * Retourne l'état de l'animation basé sur la route active.
-   * Utilisé dans le template pour déclencher les transitions.
-   */
-  prepareRoute(outlet: RouterOutlet) {
-    return outlet && outlet.activatedRouteData && outlet.activatedRouteData['animation'];
-  }
-
-  /**
-   * Initialise les IntersectionObservers pour animer les éléments lorsqu'ils deviennent visibles.
-   */
-  private initObservers() {
-    if (!this.isBrowser) return;
-
-    // --- INTERSECTION OBSERVER : ANIMATIONS D'APPARITION (REVEAL) ---
-    const revealObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('visible');
-            revealObs.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.05 },
-    );
-
-    this.document.querySelectorAll('.reveal:not(.visible)').forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight) {
-        el.classList.add('visible');
-      } else {
-        revealObs.observe(el);
-      }
-    });
-  }
-
-  /**
-   * Enregistre les listeners haute fréquence (mousemove, scroll) en dehors de NgZone
+   * Enregistre les listeners haute fréquence (mousemove) en dehors de NgZone
    * pour éviter de déclencher le change detection à chaque événement.
    */
   private setupWindowListeners(trackMouse = true) {
@@ -354,9 +329,9 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
    * Annule la boucle d'animation du curseur et les listeners pour éviter les fuites mémoire.
    */
   ngOnDestroy() {
-    if (this.animationFrameId !== null) {
-      cancelAnimationFrame(this.animationFrameId);
-      this.animationFrameId = null;
+    if (this.cursorTicker) {
+      gsap.ticker.remove(this.cursorTicker);
+      this.cursorTicker = null;
     }
     // Nettoyage des event listeners du curseur magnétique
     if (this.interactionAbortController) {

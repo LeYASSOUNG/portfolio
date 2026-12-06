@@ -55,7 +55,7 @@
     </div>
 
     <!-- Messages -->
-    <div class="chatbot-messages" #messagesContainer aria-live="polite">
+    <div class="chatbot-messages" #messagesContainer data-lenis-prevent aria-live="polite">
       @for (msg of messages(); track $index; let i = $index) {
         <div class="message" [class.message--user]="msg.role === 'user'" [class.message--bot]="msg.role === 'bot'">
           @if (msg.role === 'bot') {

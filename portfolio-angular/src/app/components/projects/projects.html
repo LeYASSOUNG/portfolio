@@ -3,7 +3,8 @@
   <div class="container">
     <div class="section-header" appReveal>
       <h2 id="projects-title" class="gradient-text">
-        <i class="fas fa-project-diagram" aria-hidden="true"></i> {{ translation.translate('projects.title') }}
+        <i class="fas fa-project-diagram" aria-hidden="true"></i>
+        <span appScramble [appScramble]="translation.translate('projects.title')">{{ translation.translate('projects.title') }}</span>
       </h2>
       <p>{{ translation.translate('projects.subtitle') }}</p>
     </div>
@@ -49,6 +50,17 @@
     </div>
 
     <!-- Grille des projets : Boucle dynamique sur les projets filtrés avec Angular @for -->
+    @if (isLoading()) {
+      <div class="projects-loader" aria-busy="true">
+        <app-lottie-player
+          [src]="lottieConfig.loaderSrc"
+          [enabled]="lottieConfig.loaderEnabled"
+          [loop]="true"
+          [size]="36"
+          fallbackIcon="fas fa-circle-notch fa-spin"
+        ></app-lottie-player>
+      </div>
+    }
     @if (loadError()) {
       <p class="projects-empty" role="alert">{{ translation.translate('projects.load_error') }}</p>
     }
@@ -57,8 +69,11 @@
         <div class="project-wrapper" role="listitem">
           <article
             class="project-glass-card glass-card magnetic"
+            appTilt
             [class.project-featured]="idx === 0"
             [attr.aria-label]="project.title"
+            (mouseenter)="onProjectHoverEnter(project.id)"
+            (mouseleave)="onProjectHoverLeave(project.id)"
           >
             <!-- Badge "Projet Mis en avant" pour le premier élément -->
             @if (idx === 0) {
@@ -72,6 +87,20 @@
 
             <!-- Conteneur d'images avec Swiper.js pour le carrousel interne -->
             <div class="project-img-container shimmer-wrapper">
+              @if (hasPreviewVideo(project)) {
+                <video
+                  appLazyVideo
+                  [attr.data-project-id]="project.id"
+                  [appLazyVideoWebm]="project.media.previewWebm ?? ''"
+                  [appLazyVideoMp4]="'Assets/video/preview-' + project.media.slug + '.mp4'"
+                  [appLazyVideoPoster]="project.media.previewPoster ?? ''"
+                  [appLazyVideoAutoplay]="false"
+                  appLazyVideoPreload="none"
+                  class="project-preview-video"
+                  aria-hidden="true"
+                  (videoUnavailable)="onPreviewUnavailable(project.id)"
+                ></video>
+              }
               <!-- Inner Swiper for Project Images -->
               <div
                 class="swiper project-inner-swiper"
@@ -85,6 +114,7 @@
                     <div class="swiper-slide">
                       <img
                         [src]="img"
+                        appScrollSkew
                         title="{{ project.title }}"
                         alt="{{ project.title }} — {{ translation.translate('projects.screenshot') }}"
                         loading="lazy"
@@ -107,9 +137,7 @@
                       rel="noopener noreferrer"
                       class="overlay-link magnetic"
                       [attr.aria-label]="
-                        'Code source \u2014 ' +
-                        project.title +
-                        ' (GitHub, nouvelle fen\u00eatre)'
+                        project.title + ' — ' + translation.translate('projects.source_code_aria')
                       "
                     >
                       <i class="fab fa-github" aria-hidden="true"></i>
@@ -123,9 +151,7 @@
                       rel="noopener noreferrer"
                       class="overlay-link magnetic"
                       [attr.aria-label]="
-                        'D\u00e9mo live \u2014 ' +
-                        project.title +
-                        ' (nouvelle fen\u00eatre)'
+                        project.title + ' — ' + translation.translate('projects.live_demo_aria')
                       "
                     >
                       <i class="fas fa-external-link-alt" aria-hidden="true"></i>
@@ -154,7 +180,7 @@
             <div class="project-content">
               <h3 class="project-title">{{ project.title }}</h3>
               <p class="project-desc">{{ project.description }}</p>
-              <div class="project-tags" role="list" aria-label="Technologies utilisées">
+              <div class="project-tags" role="list" [attr.aria-label]="translation.translate('projects.technologies_used')">
                 @for (tag of project.tags; track tag) {
                   <span
                     class="tag-pill"
@@ -170,8 +196,30 @@
                   >
                 }
               </div>
+              <!-- Extrait de code animé pour les projets sans vidéo -->
+              @if (!hasPreviewVideo(project)) {
+                <div class="project-code-preview">
+                  <app-code-typing
+                    [code]="project.snippet.shortCode"
+                    [language]="project.snippet.language"
+                    [filename]="project.snippet.filename"
+                    [speed]="38"
+                    [ariaLabel]="translation.translate('projects.code_preview_label') + ' — ' + project.title"
+                  ></app-code-typing>
+                </div>
+              }
+
               <!-- Inline action buttons (always visible, not just on hover) -->
               <div class="project-actions">
+                <button
+                  type="button"
+                  class="project-action-btn project-action-btn--demo"
+                  (click)="openDemoModal(project, $event)"
+                  [attr.aria-label]="translation.translate('projects.view_demo') + ' — ' + project.title"
+                >
+                  <i class="fas fa-play-circle" aria-hidden="true"></i>
+                  {{ translation.translate('projects.view_demo') }}
+                </button>
                 @if (project.githubUrl) {
                 <a
                   [href]="project.githubUrl"
@@ -179,9 +227,7 @@
                   rel="noopener noreferrer"
                   class="project-action-btn"
                   [attr.aria-label]="
-                    'Code source de ' +
-                    project.title +
-                    ' sur GitHub (nouvelle fen\u00eatre)'
+                    project.title + ' — ' + translation.translate('projects.source_code_aria')
                   "
                 >
                   <i class="fab fa-github" aria-hidden="true"></i> {{ translation.translate('projects.code') }}
@@ -194,9 +240,7 @@
                     rel="noopener noreferrer"
                     class="project-action-btn project-action-btn--demo"
                     [attr.aria-label]="
-                      'Voir la d\u00e9mo de ' +
-                      project.title +
-                      ' (nouvelle fen\u00eatre)'
+                      project.title + ' — ' + translation.translate('projects.live_demo_aria')
                     "
                   >
                     <i class="fas fa-external-link-alt" aria-hidden="true"></i>
@@ -222,4 +266,9 @@
       </a>
     </div>
   </div>
+  <app-demo-modal
+    [project]="activeDemoProject()"
+    [triggerEl]="demoTriggerEl()"
+    (closed)="closeDemoModal()"
+  ></app-demo-modal>
 </section>

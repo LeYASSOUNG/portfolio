@@ -66,8 +66,11 @@ export class GithubService {
     const HTTP_FORBIDDEN = 403;
 
     if (response.status === HTTP_NOT_FOUND) {
-      console.warn(`GitHub repository '${repoPath}' not found.`);
-      return { stars: 0, forks: 0 };
+      const emptyStats = { stars: 0, forks: 0 };
+      if (this.isBrowser) {
+        localStorage.setItem(cacheKey, JSON.stringify({ data: emptyStats, timestamp: Date.now() }));
+      }
+      return emptyStats;
     }
     if (response.status === HTTP_FORBIDDEN) {
       if (fallback.stars > 0 || fallback.forks > 0) return fallback;

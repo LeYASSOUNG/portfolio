@@ -1,15 +1,23 @@
 import { catchError, of } from 'rxjs';
-import { Component, AfterViewInit, OnDestroy, OnInit, ElementRef, PLATFORM_ID, Inject, signal, computed, NgZone, inject } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, OnInit, ElementRef, PLATFORM_ID, Inject, signal, computed, NgZone, inject, viewChildren } from '@angular/core';
 import { CommonModule, isPlatformBrowser, NgClass } from '@angular/common';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { TranslationService } from '../../services/translation.service';
 import { GithubService, RepoStats } from '../../services/github';
-import { Swiper } from 'swiper';
-import { Navigation, Pagination } from 'swiper/modules';
+import type { Swiper } from 'swiper';
 import { ApiService } from '../../services/api.service';
 import { MotionService } from '../../services/motion.service';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { TiltDirective } from '../../directives/tilt.directive';
+import { ScrambleDirective } from '../../directives/scramble.directive';
+import { ScrollSkewDirective } from '../../directives/scroll-skew.directive';
+import { LazyVideoDirective } from '../../directives/lazy-video.directive';
+import { CodeTyping } from '../code-typing/code-typing';
+import { DemoModal, DemoModalProject } from '../demo-modal/demo-modal';
+import { LottiePlayer } from '../lottie-player/lottie-player';
+import { LOTTIE_FILES_CONFIG, ProjectMediaConfig, resolveProjectMedia } from '../../data/project-media.data';
+import { ProjectCodeSnippet, resolveProjectSnippet } from '../../data/project-snippets.data';
 
 interface Project {
   id: string;
@@ -21,13 +29,15 @@ interface Project {
   tags: string[];
   githubUrl: string;
   demoUrl: string;
+  media: ProjectMediaConfig;
+  snippet: ProjectCodeSnippet;
   stats?: RepoStats;
 }
 
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, NgClass, RevealDirective],
+  imports: [CommonModule, NgClass, RevealDirective, TiltDirective, ScrambleDirective, ScrollSkewDirective, LazyVideoDirective, CodeTyping, DemoModal, LottiePlayer],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
 })
@@ -39,8 +49,15 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
   private readonly motion = inject(MotionService);
   private ctx: gsap.Context | null = null;
   private autoScrollInterval: any;
+  private activePreviewVideo: LazyVideoDirective | null = null;
+  private unavailablePreviews = signal<Record<string, boolean>>({});
+  private previewVideos = viewChildren(LazyVideoDirective);
+  readonly activeDemoProject = signal<DemoModalProject | null>(null);
+  readonly demoTriggerEl = signal<HTMLElement | null>(null);
 
   loadError = signal(false);
+  isLoading = signal(true);
+  readonly lottieConfig = LOTTIE_FILES_CONFIG;
 
   activeCategory = signal<string>('all');
 
@@ -125,16 +142,16 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
     const t = (title || '').toLowerCase();
 
     if (r.includes('quicklodge') || t.includes('quicklodge')) {
-      return ['Assets/images/quicklodge_1.png', 'Assets/images/quicklodge_2.png'];
+      return ['Assets/images/quicklodge_1.webp', 'Assets/images/quicklodge_2.webp'];
     }
     if (r.includes('yass-digital-lab') || t.includes('yass digital')) {
-      return ['Assets/images/lumina_1.png', 'Assets/images/lumina_2.png'];
+      return ['Assets/images/lumina_1.webp', 'Assets/images/lumina_2.webp'];
     }
     if (r.includes('portfolio') || t.includes('portfolio')) {
-      return ['Assets/images/portfo image-1.png', 'Assets/images/lumina_1.png'];
+      return ['Assets/images/portfo-image-1.webp', 'Assets/images/lumina_1.webp'];
     }
     if (r.includes('gestion-stock') || t.includes('gestion-stock') || t.includes('gestion de stock')) {
-      return ['Assets/images/midnight_1.png', 'Assets/images/midnight_2.png'];
+      return ['Assets/images/midnight_1.webp', 'Assets/images/midnight_2.webp'];
     }
     if (image) {
       return [image];
@@ -151,13 +168,41 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.loadError.set(true);
-          return of([] as any[]);
+          this.isLoading.set(false);
+          return of([
+            {
+              id: 1,
+              title: 'Midnight Aurora Portfolio',
+              description: 'Portfolio Full Stack Angular SSR, GSAP, Lenis & Laravel.',
+              github: 'https://github.com/LeYASSOUNG/portfolio',
+              link: '#',
+              category: 'angular',
+            },
+            {
+              id: 2,
+              title: 'QuickLodge Hotel Platform',
+              description: 'Plateforme de réservation touristique et gestion hôtelière.',
+              github: 'https://github.com/LeYASSOUNG/quicklodge',
+              link: '#',
+              category: 'fullstack',
+            },
+            {
+              id: 3,
+              title: 'Yass Digital Lab',
+              description: 'Vitrine studio et services web modernes.',
+              github: '',
+              link: '#',
+              category: 'uiux',
+            },
+          ] as any[]);
         }),
       )
       .subscribe(async (apiProjects: any[]) => {
+      this.isLoading.set(false);
       // Transformation des données de l'API pour correspondre à l'interface locale
       const formattedProjects: Project[] = apiProjects.map(p => {
         const repo = p.github ? p.github.replace('https://github.com/', '').trim() : '';
+        const media = resolveProjectMedia(p.title, repo);
         return {
           id: p.id.toString(),
           title: p.title,
@@ -168,6 +213,8 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
           tags: Array.isArray(p.tags) && p.tags.length > 0 ? p.tags : this.resolveTags(p.title, repo),
           githubUrl: p.github,
           demoUrl: p.link,
+          media,
+          snippet: resolveProjectSnippet(media.slug, media.language),
         };
       });
 
@@ -211,9 +258,56 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
 
   private swiperInstances: Swiper[] = [];
 
+  onProjectHoverEnter(projectId: string): void {
+    if (this.motion.prefersReducedMotion() || this.motion.isTouchDevice()) {
+      return;
+    }
+    const preview = this.previewVideos().find((v) => v.nativeElement.dataset['projectId'] === projectId);
+    if (!preview) return;
+    if (this.activePreviewVideo && this.activePreviewVideo !== preview) {
+      this.activePreviewVideo.pausePreview();
+    }
+    this.activePreviewVideo = preview;
+    preview.playPreview();
+  }
+
+  onProjectHoverLeave(projectId: string): void {
+    const preview = this.previewVideos().find((v) => v.nativeElement.dataset['projectId'] === projectId);
+    if (!preview) return;
+    preview.pausePreview();
+    if (this.activePreviewVideo === preview) {
+      this.activePreviewVideo = null;
+    }
+  }
+
+  hasPreviewVideo(project: Project): boolean {
+    return project.media.hasPreviewVideo && !this.unavailablePreviews()[project.id];
+  }
+
+  onPreviewUnavailable(projectId: string): void {
+    this.unavailablePreviews.update((map) => ({ ...map, [projectId]: true }));
+  }
+
+  openDemoModal(project: Project, event: Event): void {
+    this.demoTriggerEl.set((event.currentTarget as HTMLElement) ?? null);
+    this.activeDemoProject.set({
+      id: project.id,
+      title: project.title,
+      description: project.description,
+      media: project.media,
+      snippet: project.snippet,
+    });
+  }
+
+  closeDemoModal(): void {
+    this.activeDemoProject.set(null);
+  }
+
   ngOnDestroy() {
     clearTimeout(this.swiperTimer);
     clearTimeout(this.autoScrollStart);
+    this.activePreviewVideo?.pausePreview();
+    this.activePreviewVideo = null;
     this.ctx?.revert();
     this.ctx = null;
     this.destroySwipers();
@@ -324,27 +418,33 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
     this.swiperTimer = setTimeout(() => this.initSwipers(), 200);
   }
 
-  private initSwipers() {
+  private async initSwipers() {
     this.destroySwipers();
-    {
-      this.host.nativeElement.querySelectorAll('.project-glass-card').forEach((card) => {
-        const swiperContainer = card.querySelector('.project-inner-swiper') as HTMLElement;
-        if (!swiperContainer) return;
-        const nextEl = card.querySelector('.swiper-button-next') as HTMLElement;
-        const prevEl = card.querySelector('.swiper-button-prev') as HTMLElement;
-        const paginationEl = card.querySelector('.project-img-pagination') as HTMLElement;
+    const cards = this.host.nativeElement.querySelectorAll('.project-glass-card');
+    if (cards.length === 0) return;
 
-        const instance = new Swiper(swiperContainer, {
-          modules: [Navigation, Pagination],
-          slidesPerView: 1,
-          loop: false,
-          nested: true,
-          touchReleaseOnEdges: true,
-          navigation: { nextEl, prevEl },
-          pagination: { el: paginationEl, clickable: true },
-        });
-        this.swiperInstances.push(instance);
+    const [{ Swiper }, { Navigation, Pagination }] = await Promise.all([
+      import('swiper'),
+      import('swiper/modules'),
+    ]);
+
+    cards.forEach((card) => {
+      const swiperContainer = card.querySelector('.project-inner-swiper') as HTMLElement;
+      if (!swiperContainer) return;
+      const nextEl = card.querySelector('.swiper-button-next') as HTMLElement;
+      const prevEl = card.querySelector('.swiper-button-prev') as HTMLElement;
+      const paginationEl = card.querySelector('.project-img-pagination') as HTMLElement;
+
+      const instance = new Swiper(swiperContainer, {
+        modules: [Navigation, Pagination],
+        slidesPerView: 1,
+        loop: false,
+        nested: true,
+        touchReleaseOnEdges: true,
+        navigation: { nextEl, prevEl },
+        pagination: { el: paginationEl, clickable: true },
       });
-    }
+      this.swiperInstances.push(instance);
+    });
   }
 }

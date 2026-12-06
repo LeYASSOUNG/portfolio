@@ -1,0 +1,56 @@
+@if (project(); as proj) {
+  <div
+    #backdropEl
+    class="demo-modal-backdrop"
+    (click)="onBackdropClick($event)"
+    [attr.aria-label]="translation.translate('projects.demo_modal_label')"
+  >
+    <div
+      #dialogEl
+      class="demo-modal-panel glass-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="demo-modal-title"
+    >
+      <div class="demo-modal-header">
+        <div>
+          <h3 id="demo-modal-title" class="demo-modal-title gradient-text">{{ proj.title }}</h3>
+          <p class="demo-modal-desc">{{ proj.description }}</p>
+        </div>
+        <button
+          type="button"
+          class="demo-modal-close"
+          (click)="close()"
+          [attr.aria-label]="translation.translate('projects.close_demo')"
+        >
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="demo-modal-body" data-lenis-prevent>
+        @if (proj.media.hasDemoVideo && !videoFailed()) {
+          <div class="demo-video-frame">
+            <video
+              appLazyVideo
+              [appLazyVideoWebm]="proj.media.demoWebm ?? ''"
+              [appLazyVideoMp4]="'Assets/video/demo-' + proj.media.slug + '.mp4'"
+              [appLazyVideoPoster]="proj.media.demoPoster ?? ''"
+              [appLazyVideoAutoplay]="true"
+              appLazyVideoPreload="metadata"
+              class="demo-video"
+              (videoUnavailable)="videoFailed.set(true)"
+            ></video>
+          </div>
+        } @else {
+          <app-code-typing
+            [code]="proj.snippet.longCode"
+            [language]="proj.snippet.language"
+            [filename]="proj.snippet.filename"
+            [speed]="32"
+            [ariaLabel]="translation.translate('projects.code_preview_label') + ' — ' + proj.title"
+          ></app-code-typing>
+        }
+      </div>
+    </div>
+  </div>
+}

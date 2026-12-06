@@ -2,6 +2,7 @@ import { Component, computed, signal, OnInit } from '@angular/core';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { ScrambleDirective } from '../../directives/scramble.directive';
 
 type Direction = { r: number; c: number };
 type CellPos = { r: number; c: number };
@@ -34,7 +35,7 @@ const DIRECTIONS: Direction[] = [
 @Component({
   selector: 'app-mini-game',
   standalone: true,
-  imports: [RevealDirective],
+  imports: [RevealDirective, ScrambleDirective],
   templateUrl: './mini-game.html',
   styleUrl: './mini-game.css',
 })
@@ -93,18 +94,27 @@ export class MiniGame implements OnInit {
 
   ngOnInit() {
     this.fetchLeaderboard();
-    this.apiService.getSettings().subscribe(settings => {
-      if (settings && settings['game_words']) {
-        this.sourceWords = settings['game_words'].split(',').map((w: string) => w.trim().toUpperCase()).filter((w: string) => w);
-      } else {
+    this.apiService.getSettings().subscribe({
+      next: (settings) => {
+        if (settings && settings['game_words']) {
+          this.sourceWords = settings['game_words'].split(',').map((w: string) => w.trim().toUpperCase()).filter((w: string) => w);
+        } else {
+          this.sourceWords = ['JAVASCRIPT', 'PYTHON', 'JAVA', 'RUST', 'KOTLIN', 'SWIFT'];
+        }
+        this.newGame();
+      },
+      error: () => {
         this.sourceWords = ['JAVASCRIPT', 'PYTHON', 'JAVA', 'RUST', 'KOTLIN', 'SWIFT'];
-      }
-      this.newGame();
+        this.newGame();
+      },
     });
   }
 
   fetchLeaderboard() {
-    this.apiService.getScores().subscribe(data => this.leaderboard.set(data));
+    this.apiService.getScores().subscribe({
+      next: (data) => this.leaderboard.set(data),
+      error: () => {},
+    });
   }
 
   newGame(): void {

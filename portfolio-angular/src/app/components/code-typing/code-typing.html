@@ -1,0 +1,32 @@
+<div class="code-editor" [attr.aria-label]="ariaLabel()" role="region">
+  <div class="code-editor-header" aria-hidden="true">
+    <div class="editor-dots">
+      <span class="dot dot-red"></span>
+      <span class="dot dot-yellow"></span>
+      <span class="dot dot-green"></span>
+    </div>
+    <span class="editor-filename">{{ filename() }}</span>
+    <span class="editor-lang">{{ language() }}</span>
+  </div>
+
+  <!-- Code complet présent dès le départ dans le DOM pour l'accessibilité -->
+  <pre class="sr-only"><code>{{ code() }}</code></pre>
+
+  <div
+    class="code-editor-body"
+    aria-hidden="true"
+    [style.--code-lines]="allLines().length"
+  >
+    <div class="code-lines">
+      @for (lineHtml of renderedLines(); track $index; let last = $last) {
+        <div class="code-line">
+          <span class="line-num">{{ $index + 1 }}</span>
+          <span class="line-code" [innerHTML]="lineHtml"></span>
+          @if (last && !isTypingDone()) {
+            <span class="typing-cursor"></span>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,10 +1,14 @@
 /* herald-disable max_file_lines */
-/* ── Fail-safe Visibility ───────────────────────────────────────── */
-.projects-section .reveal,
-.projects-section .reveal.visible {
-  opacity: 1 !important;
-  transform: none !important;
-  visibility: visible !important;
+@import 'swiper/css';
+@import 'swiper/css/navigation';
+@import 'swiper/css/pagination';
+
+/* ── Projects Loader ─────────────────────────────────────────── */
+.projects-loader {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 0;
+  color: var(--primary, #6c63ff);
 }
 
 /* ── Projects Global Swiper ───────────────────────────────────── */

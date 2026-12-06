@@ -12,6 +12,9 @@ import {
 import { NgClass, isPlatformBrowser } from '@angular/common';
 import gsap from 'gsap';
 import { RevealDirective } from '../../directives/reveal.directive';
+import { ScrambleDirective } from '../../directives/scramble.directive';
+import { LottiePlayer } from '../lottie-player/lottie-player';
+import { LOTTIE_FILES_CONFIG } from '../../data/project-media.data';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 import { MotionService } from '../../services/motion.service';
@@ -19,7 +22,7 @@ import { MotionService } from '../../services/motion.service';
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [NgClass, RevealDirective],
+  imports: [NgClass, RevealDirective, ScrambleDirective, LottiePlayer],
   templateUrl: './contact.html',
   styleUrl: './contact.css',
 })
@@ -31,6 +34,7 @@ import { MotionService } from '../../services/motion.service';
 export class Contact implements AfterViewInit, OnDestroy {
   isSubmitting = false;
   isSent = signal(false);
+  readonly lottieConfig = LOTTIE_FILES_CONFIG;
   formMessageClass = '';
   formMessageText = '';
   emailCopied = false;

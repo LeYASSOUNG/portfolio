@@ -200,27 +200,49 @@
   transform: translateX(-50%);
 }
 
+.tech-marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
 .tech-marquee-container {
   display: flex;
-  overflow: hidden;
+  gap: 2rem;
   will-change: transform;
   -webkit-user-select: none;
   user-select: none;
   width: max-content;
-  /* Effet de fondu transparent sans dépendre de la couleur de fond */
-  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  animation: scrollLeft 28s linear infinite;
+}
+
+.tech-marquee-viewport:hover .tech-marquee-container,
+.tech-marquee-viewport:focus-within .tech-marquee-container {
+  animation-play-state: paused;
 }
 
 .tech-grid {
   display: flex;
   gap: 2rem;
-  min-width: 100%;
-  animation: scrollLeft 30s linear infinite;
+  flex-shrink: 0;
 }
 
-.tech-grid:hover {
-  animation-play-state: paused;
+@keyframes scrollLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-50% - 1rem)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee-container {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+  .tech-grid[aria-hidden='true'] {
+    display: none;
+  }
 }
 
 .tech-card {
@@ -241,6 +263,17 @@
   transform: translateY(-8px) scale(1.05);
   box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.4);
   border-color: rgba(99, 102, 241, 0.5);
+}
+
+/* Animation au survol (desktop uniquement) sur les 6 compétences principales */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tech-grid:first-child .tech-card:nth-child(-n + 6) i {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tech-grid:first-child .tech-card:nth-child(-n + 6):hover i {
+    transform: scale(1.18) rotate(-6deg);
+  }
 }
 
 /* Couleurs spécifiques aux logos technologies et effets de brillance au survol */

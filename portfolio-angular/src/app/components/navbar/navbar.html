@@ -1,7 +1,7 @@
 <!-- Barre de navigation (Navbar) globale : Liens d'ancrage, actions (thème, langue) et menu mobile -->
 <nav class="navbar" [class.scrolled]="isScrolled" aria-label="Navigation principale">
   <div class="navbar-inner">
-    <a href="#home" class="navbar-brand magnetic" (click)="setActive('home')" aria-label="Accueil — Diarrassouba">
+    <a href="#home" class="navbar-brand magnetic" appMagnetic (click)="setActive('home')" aria-label="Accueil — Diarrassouba">
       <span class="brand-text">Diarrassouba</span>
     </a>
 
@@ -10,6 +10,7 @@
       <a
         href="#home"
         class="nav-link"
+        appMagnetic
         [class.active]="activeSection === 'home'"
         (click)="$event.preventDefault(); setActive('home')"
         [attr.aria-current]="activeSection === 'home' ? 'page' : null"
@@ -19,6 +20,7 @@
       <a
         href="#about"
         class="nav-link"
+        appMagnetic
         [class.active]="activeSection === 'about'"
         (click)="$event.preventDefault(); setActive('about')"
         [attr.aria-current]="activeSection === 'about' ? 'page' : null"
@@ -28,6 +30,7 @@
       <a
         href="#company"
         class="nav-link"
+        appMagnetic
         [class.active]="activeSection === 'company'"
         (click)="$event.preventDefault(); setActive('company')"
         [attr.aria-current]="activeSection === 'company' ? 'page' : null"
@@ -37,6 +40,7 @@
       <a
         href="#skills"
         class="nav-link"
+        appMagnetic
         [class.active]="activeSection === 'skills'"
         (click)="$event.preventDefault(); setActive('skills')"
         [attr.aria-current]="activeSection === 'skills' ? 'page' : null"
@@ -46,6 +50,7 @@
       <a
         href="#projects"
         class="nav-link"
+        appMagnetic
         [class.active]="activeSection === 'projects'"
         (click)="$event.preventDefault(); setActive('projects')"
         [attr.aria-current]="activeSection === 'projects' ? 'page' : null"
@@ -55,6 +60,7 @@
       <a
         href="#game"
         class="nav-link"
+        appMagnetic
         [class.active]="activeSection === 'game'"
         (click)="$event.preventDefault(); setActive('game')"
         [attr.aria-current]="activeSection === 'game' ? 'page' : null"
@@ -64,6 +70,7 @@
       <a
         routerLink="/guestbook"
         class="nav-link"
+        appMagnetic
         routerLinkActive="active"
       >
         <i class="fas fa-book-open nav-icon" aria-hidden="true"></i> Livre d'or
@@ -71,6 +78,7 @@
       <a
         href="#contact"
         class="nav-link"
+        appMagnetic
         [class.active]="activeSection === 'contact'"
         (click)="$event.preventDefault(); setActive('contact')"
         [attr.aria-current]="activeSection === 'contact' ? 'page' : null"
@@ -136,6 +144,7 @@
   <div
     id="mobile-overlay"
     class="mobile-overlay glass-card"
+    data-lenis-prevent
     [class.open]="isMenuOpen"
     role="dialog"
     aria-modal="true"

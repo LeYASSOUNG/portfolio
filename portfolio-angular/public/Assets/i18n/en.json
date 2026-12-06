@@ -131,7 +131,14 @@
     "github_stats": "GitHub statistics",
     "stars": "Stars: ",
     "forks": "Forks: ",
-    "load_error": "Unable to load projects right now. Please try again later."
+    "load_error": "Unable to load projects right now. Please try again later.",
+    "view_demo": "View demo",
+    "close_demo": "Close demo",
+    "demo_modal_label": "Project preview and demo",
+    "code_preview_label": "Project code snippet",
+    "source_code_aria": "Source code on GitHub (new window)",
+    "live_demo_aria": "Live demo (new window)",
+    "technologies_used": "Technologies used"
   },
   "contact": {
     "title": "Contact",

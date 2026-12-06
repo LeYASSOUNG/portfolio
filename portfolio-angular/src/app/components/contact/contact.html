@@ -3,7 +3,8 @@
   <div class="container">
     <div class="section-header" appReveal>
       <h2 id="contact-title" class="gradient-text">
-        <i class="fas fa-envelope-open-text" aria-hidden="true"></i> {{ translation.translate('contact.title') }}
+        <i class="fas fa-envelope-open-text" aria-hidden="true"></i>
+        <span appScramble [appScramble]="translation.translate('contact.title')">{{ translation.translate('contact.title') }}</span>
       </h2>
       <p>{{ translation.translate('contact.subtitle') }}</p>
     </div>
@@ -103,14 +104,24 @@
             <span>{{
               isSubmitting ? translation.translate('contact.sending') : (isSent() ? translation.translate('contact.success') : translation.translate('contact.send'))
             }}</span>
-            <i
-              class="fas"
-              [class.fa-paper-plane]="!isSubmitting && !isSent()"
-              [class.fa-check]="!isSubmitting && isSent()"
-              [class.fa-spinner]="isSubmitting"
-              [class.fa-spin]="isSubmitting"
-              aria-hidden="true"
-            ></i>
+            @if (!isSubmitting && isSent()) {
+              <app-lottie-player
+                [src]="lottieConfig.messageSentSrc"
+                [enabled]="lottieConfig.messageSentEnabled"
+                [loop]="false"
+                [size]="22"
+                fallbackIcon="fas fa-check"
+                [ariaLabel]="translation.translate('contact.success')"
+              ></app-lottie-player>
+            } @else {
+              <i
+                class="fas"
+                [class.fa-paper-plane]="!isSubmitting"
+                [class.fa-spinner]="isSubmitting"
+                [class.fa-spin]="isSubmitting"
+                aria-hidden="true"
+              ></i>
+            }
           </button>
         </form>
       </div>
