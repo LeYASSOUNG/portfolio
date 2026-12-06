@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, of, shareReplay, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { StorageService } from './storage.service';
 import {
@@ -15,6 +15,7 @@ import {
 })
 export class ApiService {
   private apiUrl = environment.apiUrl;
+  private settingsCache$: Observable<Setting> | null = null;
 
   constructor(private http: HttpClient, private storage: StorageService) {}
 
@@ -123,13 +124,24 @@ export class ApiService {
 
   // Settings
   getSettings(): Observable<Setting> {
-    return this.http.get<Setting>(`${this.apiUrl}/settings`).pipe(
-      catchError(() => of({} as Setting))
-    );
+    if (!this.settingsCache$) {
+      this.settingsCache$ = this.http.get<Setting>(`${this.apiUrl}/settings`).pipe(
+        catchError(() => {
+          this.settingsCache$ = null;
+          return of({} as Setting);
+        }),
+        shareReplay(1)
+      );
+    }
+    return this.settingsCache$;
   }
 
   updateSettings(data: Partial<Setting>): Observable<Setting> {
-    return this.http.post<Setting>(`${this.apiUrl}/settings`, data);
+    return this.http.post<Setting>(`${this.apiUrl}/settings`, data).pipe(
+      tap(() => {
+        this.settingsCache$ = null;
+      })
+    );
   }
 
   // Company Services

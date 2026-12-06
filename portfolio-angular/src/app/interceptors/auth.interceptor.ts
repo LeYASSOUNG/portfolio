@@ -1,5 +1,6 @@
 import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../services/api.service';
 import { environment } from '../../environments/environment';
@@ -14,6 +15,7 @@ import { catchError, throwError, timeout } from 'rxjs';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const apiService = inject(ApiService);
   const router = inject(Router);
+  const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   const token = apiService.getToken();
 
   // N'injecter le token que sur les requêtes destinées à notre API
@@ -23,8 +25,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     : req;
 
   const shouldTimeout = isApiRequest && (req.method === 'GET' || req.url.includes('/analytics'));
+  const timeoutMs = isBrowser ? 25000 : 4000;
   const stream$ = shouldTimeout
-    ? next(authReq).pipe(timeout(6000))
+    ? next(authReq).pipe(timeout(timeoutMs))
     : next(authReq);
 
   return stream$.pipe(
