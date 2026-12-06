@@ -19,6 +19,15 @@ import { RevealDirective } from '../../directives/reveal.directive';
 import { FloatDirective } from '../../directives/float.directive';
 import { ScrambleDirective } from '../../directives/scramble.directive';
 
+const FALLBACK_SKILLS = [
+  { id: 1, name: 'Angular / TypeScript', level: 90, category: 'Frontend' },
+  { id: 2, name: 'Laravel / PHP', level: 85, category: 'Backend' },
+  { id: 3, name: 'HTML5 / CSS3', level: 92, category: 'Frontend' },
+  { id: 4, name: 'PostgreSQL / MySQL', level: 82, category: 'Database' },
+  { id: 5, name: 'Node.js / Express', level: 78, category: 'Backend' },
+  { id: 6, name: 'Git / CI-CD', level: 84, category: 'DevOps' },
+];
+
 @Component({
   selector: 'app-skills',
   imports: [NgClass, RevealDirective, FloatDirective, ScrambleDirective],
@@ -45,15 +54,24 @@ export class Skills implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.apiService.getSkills().subscribe({
       next: (data) => {
-        this.skills.set(data);
-        if (this.isBrowser && data.length > 0) {
+        const list = Array.isArray(data) && data.length > 0 ? data : FALLBACK_SKILLS;
+        this.skills.set(list);
+        if (this.isBrowser) {
           requestAnimationFrame(() => {
             this.animateSkillBars();
             this.motion.refresh();
           });
         }
       },
-      error: () => {},
+      error: () => {
+        this.skills.set(FALLBACK_SKILLS);
+        if (this.isBrowser) {
+          requestAnimationFrame(() => {
+            this.animateSkillBars();
+            this.motion.refresh();
+          });
+        }
+      },
     });
   }
 
@@ -70,6 +88,15 @@ export class Skills implements OnInit, OnDestroy {
     gsap.registerPlugin(ScrollTrigger);
 
     this.ngZone.runOutsideAngular(() => {
+      const inViewNow = container.getBoundingClientRect().top <= window.innerHeight * 0.92;
+      const scrollTrigger = inViewNow
+        ? undefined
+        : {
+            trigger: container,
+            start: 'top 92%',
+            once: true,
+          };
+
       this.ctx = gsap.context(() => {
         const cards = container.querySelectorAll('.skill-glass-card');
         const fills = container.querySelectorAll('.progress-fill');
@@ -86,11 +113,7 @@ export class Skills implements OnInit, OnDestroy {
               stagger: this.motion.STAGGER,
               ease: this.motion.EASE,
               clearProps: 'transform',
-              scrollTrigger: {
-                trigger: container,
-                start: 'top 88%',
-                once: true,
-              },
+              ...(scrollTrigger ? { scrollTrigger } : {}),
             },
           );
         }
@@ -104,11 +127,7 @@ export class Skills implements OnInit, OnDestroy {
               duration: 0.85,
               stagger: this.motion.STAGGER,
               ease: this.motion.EASE,
-              scrollTrigger: {
-                trigger: container,
-                start: 'top 88%',
-                once: true,
-              },
+              ...(scrollTrigger ? { scrollTrigger } : {}),
             },
           );
         }
@@ -122,11 +141,7 @@ export class Skills implements OnInit, OnDestroy {
             duration: 0.85,
             delay: idx * this.motion.STAGGER,
             ease: this.motion.EASE,
-            scrollTrigger: {
-              trigger: container,
-              start: 'top 88%',
-              once: true,
-            },
+            ...(scrollTrigger ? { scrollTrigger } : {}),
             onUpdate: () => {
               htmlEl.textContent = `${Math.round(counter.val)}%`;
             },
