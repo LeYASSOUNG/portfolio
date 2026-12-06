@@ -10,6 +10,10 @@ html, body {
   max-width: 100%;
 }
 
+body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brands):not(.fa-regular) {
+  font-family: 'Times New Roman', serif;
+}
+
 /* ============================================================
    ACCESSIBILITÃ‰ GLOBALE
    ============================================================ */
