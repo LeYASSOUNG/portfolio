@@ -157,7 +157,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   }
 
   private runPreloader() {
-    if (!this.isBrowser || this.hideLayout || this.motion.prefersReducedMotion()) return;
+    if (!this.isBrowser || this.hideLayout || this.motion.prefersReducedMotion() || this.motion.isTouchDevice()) return;
 
     try {
       if (sessionStorage.getItem('yd_preloader_seen') === '1') return;

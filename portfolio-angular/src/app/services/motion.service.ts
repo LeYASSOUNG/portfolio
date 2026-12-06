@@ -93,7 +93,7 @@ export class MotionService implements OnDestroy {
   }
 
   initSmoothScroll(): void {
-    if (!this.isBrowser || this.initialized || this.prefersReducedMotion() || typeof ResizeObserver === 'undefined') {
+    if (!this.isBrowser || this.initialized || this.prefersReducedMotion() || this.isTouchDevice() || typeof ResizeObserver === 'undefined') {
       return;
     }
     this.initialized = true;

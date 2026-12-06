@@ -507,3 +507,31 @@ body.light-theme {
 section[id] {
   scroll-margin-top: 88px;
 }
+
+/* Mobile performance: reduce heavy continuous GPU blur/compositing layers */
+@media (max-width: 768px) {
+  .glass-card,
+  .hero-img-frame {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .hero-img-container {
+    animation: none;
+  }
+
+  .hero-img-glow,
+  .hero-img-frame::after {
+    display: none;
+  }
+
+  .hero-img-frame::before {
+    animation: none;
+  }
+
+  #mesh-gradient .mesh-ball {
+    animation: none;
+    filter: blur(36px);
+    opacity: 0.22;
+  }
+}
