@@ -22,7 +22,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : req;
 
-  const stream$ = isApiRequest && req.method === 'GET'
+  const shouldTimeout = isApiRequest && (req.method === 'GET' || req.url.includes('/analytics'));
+  const stream$ = shouldTimeout
     ? next(authReq).pipe(timeout(6000))
     : next(authReq);
 

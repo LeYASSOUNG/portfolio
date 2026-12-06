@@ -75,7 +75,7 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
         takeUntilDestroyed(this.destroyRef)
       ).subscribe((event) => {
         // Tracking Analytics
-        this.apiService.trackView(event.urlAfterRedirects).subscribe();
+        this.apiService.trackView(event.urlAfterRedirects).subscribe({ error: () => {} });
         
         // Transition de route GSAP (transform + opacity uniquement)
         const mainEl = this.document.getElementById('main-content');

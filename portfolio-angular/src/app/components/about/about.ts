@@ -30,18 +30,14 @@ export class About implements OnInit {
       next: (data) => {
         this.githubStats.set(data);
       },
-      error: (err) => {
-        console.error('Error fetching github stats', err);
-      }
+      error: () => {},
     });
 
     this.apiService.getExperiences().subscribe({
       next: (data) => {
         this.experiences.set(data);
       },
-      error: (err) => {
-        console.error('Error fetching experiences', err);
-      }
+      error: () => {},
     });
   }
 }
