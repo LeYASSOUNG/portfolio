@@ -503,3 +503,7 @@ body.light-theme {
 .stat-number {
   font-variant-numeric: tabular-nums;
 }
+
+section[id] {
+  scroll-margin-top: 88px;
+}

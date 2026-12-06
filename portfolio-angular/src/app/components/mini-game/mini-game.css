@@ -81,6 +81,18 @@
   padding: 0.55rem 1rem;
 }
 
+.mini-game-actions .btn-outline {
+  color: var(--text, #f8fafc);
+  border-color: rgba(148, 163, 184, 0.45);
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.mini-game-actions .btn-outline:hover {
+  color: #ffffff;
+  border-color: var(--accent-purple, #8b5cf6);
+  background: rgba(139, 92, 246, 0.25);
+}
+
 .mini-game-hint {
   margin: 1rem 0;
   color: var(--text-muted);

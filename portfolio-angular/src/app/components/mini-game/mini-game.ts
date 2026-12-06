@@ -93,20 +93,20 @@ export class MiniGame implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.sourceWords = ['JAVASCRIPT', 'PYTHON', 'JAVA', 'RUST', 'KOTLIN', 'SWIFT'];
+    this.newGame();
     this.fetchLeaderboard();
     this.apiService.getSettings().subscribe({
       next: (settings) => {
         if (settings && settings['game_words']) {
-          this.sourceWords = settings['game_words'].split(',').map((w: string) => w.trim().toUpperCase()).filter((w: string) => w);
-        } else {
-          this.sourceWords = ['JAVASCRIPT', 'PYTHON', 'JAVA', 'RUST', 'KOTLIN', 'SWIFT'];
+          const customWords = settings['game_words'].split(',').map((w: string) => w.trim().toUpperCase()).filter((w: string) => w);
+          if (customWords.length > 0) {
+            this.sourceWords = customWords;
+            this.newGame();
+          }
         }
-        this.newGame();
       },
-      error: () => {
-        this.sourceWords = ['JAVASCRIPT', 'PYTHON', 'JAVA', 'RUST', 'KOTLIN', 'SWIFT'];
-        this.newGame();
-      },
+      error: () => {},
     });
   }
 

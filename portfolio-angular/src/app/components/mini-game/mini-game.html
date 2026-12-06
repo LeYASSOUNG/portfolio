@@ -42,7 +42,7 @@
       </p>
 
       <!-- Plateau de jeu : Grille générée dynamiquement -->
-      <div class="mini-game-board" role="grid" [attr.aria-label]="translation.translate('game.title')">
+      <div class="mini-game-board notranslate" translate="no" role="grid" [attr.aria-label]="translation.translate('game.title')">
         @for (row of board(); track rowTrackBy($index); let r = $index) {
           <div class="board-row" role="row" [style.grid-template-columns]="'repeat(' + gridSize() + ', minmax(0, 1fr))'">
             @for (cell of row; track cellTrackBy($index); let c = $index) {
@@ -64,7 +64,7 @@
       <p class="game-message" [class.success]="isCompleted()">{{ message() }}</p>
 
       <!-- Liste des mots à trouver -->
-      <div class="words-list">
+      <div class="words-list notranslate" translate="no">
         @for (item of words(); track item.word) {
           <span class="word-pill" [class.found]="item.found">{{ item.word }}</span>
         }

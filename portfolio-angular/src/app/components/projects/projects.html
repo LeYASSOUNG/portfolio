@@ -196,18 +196,16 @@
                   >
                 }
               </div>
-              <!-- Extrait de code animé pour les projets sans vidéo -->
-              @if (!hasPreviewVideo(project)) {
-                <div class="project-code-preview">
-                  <app-code-typing
-                    [code]="project.snippet.shortCode"
-                    [language]="project.snippet.language"
-                    [filename]="project.snippet.filename"
-                    [speed]="38"
-                    [ariaLabel]="translation.translate('projects.code_preview_label') + ' — ' + project.title"
-                  ></app-code-typing>
-                </div>
-              }
+              <!-- Extrait de code animé du projet -->
+              <div class="project-code-preview">
+                <app-code-typing
+                  [code]="project.snippet.shortCode"
+                  [language]="project.snippet.language"
+                  [filename]="project.snippet.filename"
+                  [speed]="38"
+                  [ariaLabel]="translation.translate('projects.code_preview_label') + ' — ' + project.title"
+                ></app-code-typing>
+              </div>
 
               <!-- Inline action buttons (always visible, not just on hover) -->
               <div class="project-actions">
