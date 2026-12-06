@@ -306,7 +306,7 @@ body.light-theme #mesh-gradient .mesh-ball {
 .hero-aurora {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
 }
@@ -406,7 +406,7 @@ body.light-theme .tilt-spotlight::after {
 .hero-video-wrap {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
   aspect-ratio: 16 / 9;
