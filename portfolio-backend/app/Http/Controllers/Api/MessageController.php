@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Message;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ContactMessageReceived;
 
@@ -36,7 +37,7 @@ class MessageController extends Controller
             // L'adresse vers laquelle envoyer la notification (la vôtre)
             Mail::to('diarrassoubayassoungo33@gmail.com')->send(new ContactMessageReceived($message));
         } catch (\Exception $e) {
-            // En cas d'erreur de mail, on ignore pour ne pas bloquer l'utilisateur
+            Log::error('Contact email failed: ' . $e->getMessage());
         }
 
         return response()->json(['success' => true, 'message' => 'Message envoyé avec succès.', 'data' => $message], 201);
@@ -73,6 +74,13 @@ class MessageController extends Controller
         $validated = $request->validate([
             'reply' => 'required|string',
         ]);
+
+        if (config('mail.default') === 'log') {
+            return response()->json([
+                'success' => false,
+                'error' => 'MAIL_MAILER est configuré sur "log" sur le serveur. Configurez MAIL_MAILER=smtp sur Render.',
+            ], 500);
+        }
 
         try {
             Mail::to($message->email)->send(new \App\Mail\MessageReply($validated['reply']));

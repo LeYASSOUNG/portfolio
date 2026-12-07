@@ -438,8 +438,9 @@ export class AdminDashboard implements OnInit {
         this.cancelReply();
         this.loadMessages();
       },
-      error: () => {
-        this.showToast('Erreur lors de l\'envoi de la réponse.', 'error');
+      error: (err) => {
+        const detail = err?.error?.error || err?.message || 'Erreur lors de l\'envoi de la réponse.';
+        this.showToast(detail, 'error');
       }
     });
   }
