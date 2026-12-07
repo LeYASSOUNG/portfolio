@@ -1,8 +1,8 @@
-import { Component, signal, OnInit } from '@angular/core';
+import { Component, signal, OnInit, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser, NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angular/forms';
-import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-admin-login',
@@ -22,13 +22,19 @@ export class AdminLogin implements OnInit {
 
   constructor(
     private apiService: ApiService,
-    private router: Router
+    private router: Router,
+    @Inject(PLATFORM_ID) private platformId: Object
   ) {}
 
   ngOnInit() {
     // Si déjà connecté, rediriger directement vers le dashboard
     if (this.apiService.getToken()) {
       this.router.navigate(['/admin']);
+      return;
+    }
+    // Préchauffe l'API Render dès l'ouverture de /login pour éviter un 504 au submit
+    if (isPlatformBrowser(this.platformId)) {
+      this.apiService.getSettings().subscribe({ error: () => {} });
     }
   }
 
@@ -46,7 +52,12 @@ export class AdminLogin implements OnInit {
         this.router.navigate(['/admin']);
       },
       error: (err) => {
-        this.errorMessage.set('Identifiants invalides.');
+        const status = err?.status;
+        if (status === 504 || status === 502 || status === 503 || status === 0) {
+          this.errorMessage.set('Le serveur API démarre (cold start Render). Patiente quelques secondes puis réessaie.');
+        } else {
+          this.errorMessage.set('Identifiants invalides.');
+        }
         this.isLoading.set(false);
       }
     });

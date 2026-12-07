@@ -1,5 +1,5 @@
 <!-- Vidéo de fond globale sur toutes les pages -->
-@if (heroVideo.enabled && !heroVideoFailed) {
+@if (!isAdminRoute && heroVideo.enabled && !heroVideoFailed) {
   <div class="hero-video-wrap" aria-hidden="true">
     <video
       autoplay

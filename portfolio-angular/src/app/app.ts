@@ -31,6 +31,11 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
     return url.includes('/cv') || url.includes('/login') || url.includes('/admin');
   }
 
+  get isAdminRoute(): boolean {
+    const url = this.router.url;
+    return url.includes('/login') || url.includes('/admin');
+  }
+
   // --- GESTION DU CURSEUR ET DU SCROLL ---
   private mx = 0; // Position X cible de la souris
   private my = 0; // Position Y cible de la souris
