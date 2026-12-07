@@ -12,7 +12,7 @@ body {
 }
 
 body,
-body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brands):not(.fa-regular):not(.code-editor):not(.code-editor *) {
+body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brands):not(.fa-regular):not(.code-editor):not(.code-editor *):not(app-admin-dashboard):not(app-admin-dashboard *) {
   font-family: 'Times New Roman', serif;
 }
 

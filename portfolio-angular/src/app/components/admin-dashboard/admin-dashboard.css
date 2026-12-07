@@ -1501,6 +1501,173 @@ button.btn-primary:hover {
 .sr-only { display: none; }
 
 /* Responsive Admin Dashboard (tablette & mobile) */
+.dashboard-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.quick-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.9rem;
+  border-radius: var(--notion-radius-md);
+  border: 1px solid var(--notion-border);
+  background: #ffffff;
+  color: var(--notion-text);
+  font-size: 0.83rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  font-family: inherit;
+}
+
+.quick-action-pill:hover {
+  background: var(--notion-sidebar);
+  border-color: #d0ceca;
+  transform: translateY(-1px);
+}
+
+.quick-action-pill--primary {
+  background: #2f343b;
+  border-color: #2f343b;
+  color: #ffffff;
+}
+
+.quick-action-pill--primary:hover {
+  background: #1f2328;
+  border-color: #1f2328;
+}
+
+.quick-action-pill--ghost {
+  margin-left: auto;
+}
+
+.quick-action-badge {
+  background: var(--notion-blue);
+  color: #0e628f;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.quick-action-badge--warn {
+  background: var(--notion-yellow);
+  color: #8f6b00;
+}
+
+.stat-card--clickable {
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card--clickable:hover {
+  transform: translateY(-2px);
+  border-color: #d0ceca;
+  box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.14);
+}
+
+.dashboard-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.empty-state--compact {
+  padding: 1.75rem 1rem;
+}
+
+.overview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.overview-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--notion-radius);
+  border: 1px solid var(--notion-border-light);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.overview-item:hover {
+  background: var(--notion-sidebar);
+}
+
+.overview-item-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.overview-item-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--notion-text);
+}
+
+.overview-item-sub {
+  font-size: 0.78rem;
+  color: var(--notion-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.overview-item-date {
+  font-size: 0.75rem;
+  color: var(--notion-text-light);
+  flex-shrink: 0;
+}
+
+.overview-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.overview-bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 0.25rem;
+}
+
+.overview-bar-url {
+  color: var(--notion-text);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-bar-count {
+  color: var(--notion-text-muted);
+  font-weight: 600;
+}
+
+.overview-bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--notion-border-light);
+  overflow: hidden;
+}
+
+.overview-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366f1, #06b6d4);
+}
+
 @media (max-width: 900px) {
   .dashboard-wrapper {
     flex-direction: column;
@@ -1510,16 +1677,30 @@ button.btn-primary:hover {
     height: auto;
     position: static;
     flex-direction: row;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     align-items: center;
-    padding: 0.75rem;
-    gap: 0.4rem;
+    padding: 0.65rem 0.75rem;
+    gap: 0.35rem;
     border-right: none;
     border-bottom: 1px solid var(--notion-border);
   }
   .sidebar-logo {
-    width: 100%;
-    margin-bottom: 0.25rem;
+    width: auto;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+  .sidebar-nav-item {
+    width: auto;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .sidebar-footer {
+    margin-top: 0;
+    margin-left: auto;
+    padding-top: 0;
+    border-top: none;
+    flex-shrink: 0;
   }
   .sidebar-section-label {
     display: none;
@@ -1527,10 +1708,16 @@ button.btn-primary:hover {
   .dashboard-body {
     padding: 1.5rem 1.25rem 3rem;
   }
-  .topbar {
+  .dashboard-topbar {
     padding: 0.75rem 1.25rem;
     flex-wrap: wrap;
     gap: 0.5rem;
+  }
+  .dashboard-overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .quick-action-pill--ghost {
+    margin-left: 0;
   }
 }
 
@@ -1538,7 +1725,7 @@ button.btn-primary:hover {
   .dashboard-body {
     padding: 1rem 0.75rem 2.5rem;
   }
-  .topbar {
+  .dashboard-topbar {
     padding: 0.75rem;
   }
   .media-gallery-grid {
