@@ -2,20 +2,21 @@
 @if (heroVideo.enabled && !heroVideoFailed) {
   <div class="hero-video-wrap" aria-hidden="true">
     <video
-      appLazyVideo
-      [appLazyVideoWebm]="heroVideo.webm"
-      [appLazyVideoMp4]="heroVideo.mp4"
-      [appLazyVideoPoster]="heroVideo.poster"
-      [appLazyVideoDisableOnMobile]="false"
-      [appLazyVideoEager]="true"
-      appLazyVideoPreload="auto"
       autoplay
       muted
       loop
       playsinline
-      class="hero-bg-video"
-      (videoUnavailable)="heroVideoFailed = true"
-    ></video>
+      preload="auto"
+      class="hero-bg-video is-ready"
+      (error)="heroVideoFailed = true"
+    >
+      @if (heroVideo.webm) {
+        <source [src]="heroVideo.webm" type="video/webm" />
+      }
+      @if (heroVideo.mp4) {
+        <source [src]="heroVideo.mp4" type="video/mp4" (error)="heroVideoFailed = true" />
+      }
+    </video>
     <div class="hero-video-overlay"></div>
   </div>
 }

@@ -139,11 +139,12 @@
       </div>
     </button>
   </div>
+</nav>
 
-  <!-- Menu Mobile Plein Écran (Overlay) — role=dialog annonce la modale aux lecteurs d'écran -->
-  <div
-    id="mobile-overlay"
-    class="mobile-overlay glass-card"
+<!-- Menu Mobile Plein Écran (Overlay) — hors de <nav> pour éviter le piège backdrop-filter sur position: fixed -->
+<div
+  id="mobile-overlay"
+  class="mobile-overlay glass-card"
     data-lenis-prevent
     [class.open]="isMenuOpen"
     role="dialog"
@@ -233,4 +234,3 @@
       </div>
     </div>
   </div>
-</nav>

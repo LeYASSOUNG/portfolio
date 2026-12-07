@@ -8,14 +8,13 @@ import { Footer } from './components/footer/footer';
 import { Chatbot } from './components/chatbot/chatbot';
 import { ApiService } from './services/api.service';
 import { MotionService } from './services/motion.service';
-import { LazyVideoDirective } from './directives/lazy-video.directive';
 import { HERO_VIDEO_CONFIG } from './data/project-media.data';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar, Footer, Chatbot, LazyVideoDirective],
+  imports: [RouterOutlet, Navbar, Footer, Chatbot],
   templateUrl: './app.html',
 })
 /**

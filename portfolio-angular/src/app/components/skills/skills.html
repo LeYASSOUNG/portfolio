@@ -19,7 +19,7 @@
             <div class="skill-card-top">
               <div class="skill-lead">
                 <div class="skill-tech-icon" aria-hidden="true">
-                  <i [class]="getSkillIcon(skill.name, skill.category)"></i>
+                  <i [attr.class]="getSkillIcon(skill.name, skill.category)"></i>
                 </div>
                 <div class="skill-meta">
                   <span class="skill-name" id="skill-{{skill.id}}">{{ skill.name }}</span>

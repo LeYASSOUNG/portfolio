@@ -5,12 +5,14 @@ html {
   scrollbar-gutter: stable;
 }
 
-html, body {
+html,
+body {
   overflow-x: clip;
   max-width: 100%;
 }
 
-body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brands):not(.fa-regular):not(.code-editor):not(.code-editor *) {
+body,
+body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brands):not(.fa-regular):not(.code-editor):not(.code-editor *) {
   font-family: 'Times New Roman', serif;
 }
 
@@ -64,6 +66,7 @@ body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brand
    DÃ©sactive toutes les animations CSS pour les personnes
    sensibles au mouvement (Ã©pilepsie, vertiges, etc.). */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -138,8 +141,15 @@ body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brand
 }
 
 @keyframes slideUp {
-  from { transform: translate(-50%, 100%); opacity: 0; }
-  to { transform: translate(-50%, 0); opacity: 1; }
+  from {
+    transform: translate(-50%, 100%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
 }
 
 @media (max-width: 480px) {
@@ -149,9 +159,11 @@ body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brand
     text-align: center;
     bottom: 10px;
   }
+
   .pwa-install-content {
     flex-direction: column;
   }
+
   .pwa-install-actions {
     justify-content: center;
     margin-top: 1rem;
@@ -178,7 +190,7 @@ body.light-theme {
 body.light-theme .glass-card {
   background: var(--bg-card);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 body.light-theme .navbar {
@@ -194,9 +206,9 @@ body.light-theme .nav-link.active {
   color: var(--primary);
 }
 
-body.light-theme h1, 
-body.light-theme h2, 
-body.light-theme h3, 
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
 body.light-theme h4 {
   color: var(--text);
 }
@@ -284,15 +296,16 @@ html.js [appReveal='children']:not([data-revealed='true']) {
   transform: none;
 }
 
-html.js [appReveal='children']:not([data-revealed='true']) > * {
+html.js [appReveal='children']:not([data-revealed='true'])>* {
   opacity: 0;
   transform: translateY(24px);
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   html.js .hero-word,
   html.js [appReveal],
-  html.js [appReveal='children'] > * {
+  html.js [appReveal='children']>* {
     opacity: 1 !important;
     transform: none !important;
   }
@@ -366,24 +379,21 @@ body.light-theme .aurora-halo {
   pointer-events: none;
   opacity: var(--tilt-opacity, 0);
   transition: opacity 0.25s ease;
-  background: radial-gradient(
-    280px circle at var(--tilt-x, 50%) var(--tilt-y, 50%),
-    rgba(255, 255, 255, 0.14),
-    transparent 65%
-  );
+  background: radial-gradient(280px circle at var(--tilt-x, 50%) var(--tilt-y, 50%),
+      rgba(255, 255, 255, 0.14),
+      transparent 65%);
   z-index: 2;
 }
 
 body.light-theme .tilt-spotlight::after {
-  background: radial-gradient(
-    280px circle at var(--tilt-x, 50%) var(--tilt-y, 50%),
-    rgba(99, 102, 241, 0.12),
-    transparent 65%
-  );
+  background: radial-gradient(280px circle at var(--tilt-x, 50%) var(--tilt-y, 50%),
+      rgba(99, 102, 241, 0.12),
+      transparent 65%);
 }
 
 /* Micro-feedback : pop au clic + transition douce thème / langue */
 @media (prefers-reduced-motion: no-preference) {
+
   body,
   .glass-card,
   .navbar {
@@ -452,12 +462,10 @@ app-footer {
 .hero-video-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(9, 13, 22, 0.45) 0%,
-    rgba(9, 13, 22, 0.58) 50%,
-    rgba(9, 13, 22, 0.72) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(9, 13, 22, 0.45) 0%,
+      rgba(9, 13, 22, 0.58) 50%,
+      rgba(9, 13, 22, 0.72) 100%);
 }
 
 html:not(.dark) .hero-bg-video.is-ready,
@@ -467,12 +475,10 @@ body.light-theme .hero-bg-video.is-ready {
 
 html:not(.dark) .hero-video-overlay,
 body.light-theme .hero-video-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(248, 250, 252, 0.72) 0%,
-    rgba(248, 250, 252, 0.78) 50%,
-    rgba(248, 250, 252, 0.85) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(248, 250, 252, 0.72) 0%,
+      rgba(248, 250, 252, 0.78) 50%,
+      rgba(248, 250, 252, 0.85) 100%);
 }
 
 .project-preview-video {
@@ -533,6 +539,7 @@ section[id] {
 
 /* Mobile performance: reduce heavy continuous GPU blur/compositing layers */
 @media (max-width: 768px) {
+
   .glass-card,
   .hero-img-frame {
     -webkit-backdrop-filter: none;
