@@ -42,14 +42,14 @@
 
 .skill-glass-card {
   position: relative;
-  padding: 1.45rem 1.6rem;
+  padding: 1.45rem 1.5rem;
   border-radius: 20px;
   background: var(--bg-card, rgba(15, 23, 42, 0.55));
   border: 1px solid rgba(148, 163, 184, 0.16);
   box-shadow: 0 14px 34px -18px rgba(2, 6, 23, 0.6);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
   overflow: hidden;
   transition: transform 0.35s var(--ease, ease), border-color 0.35s var(--ease, ease), box-shadow 0.35s var(--ease, ease);
 }
@@ -61,10 +61,16 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--accent-blue, #6366f1), var(--accent-cyan, #06b6d4), var(--accent-purple, #8b5cf6));
-  opacity: 0.65;
+  background: var(--skill-accent, linear-gradient(90deg, #6366f1, #06b6d4));
+  opacity: 0.75;
   transition: opacity 0.35s var(--ease, ease);
 }
+
+.skill-glass-card.tone-blue { --skill-accent: linear-gradient(90deg, #3b82f6, #60a5fa); --skill-tint: rgba(59, 130, 246, 0.16); --skill-fg: #60a5fa; }
+.skill-glass-card.tone-green { --skill-accent: linear-gradient(90deg, #10b981, #34d399); --skill-tint: rgba(16, 185, 129, 0.16); --skill-fg: #34d399; }
+.skill-glass-card.tone-cyan { --skill-accent: linear-gradient(90deg, #06b6d4, #22d3ee); --skill-tint: rgba(6, 182, 212, 0.16); --skill-fg: #22d3ee; }
+.skill-glass-card.tone-purple { --skill-accent: linear-gradient(90deg, #8b5cf6, #a78bfa); --skill-tint: rgba(139, 92, 246, 0.16); --skill-fg: #a78bfa; }
+.skill-glass-card.tone-yellow { --skill-accent: linear-gradient(90deg, #f59e0b, #fbbf24); --skill-tint: rgba(245, 158, 11, 0.16); --skill-fg: #fbbf24; }
 
 .skill-glass-card:hover {
   transform: translateY(-5px);
@@ -76,25 +82,60 @@
   opacity: 1;
 }
 
-.skill-info {
+.skill-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  font-weight: 700;
-  font-size: 1.08rem;
+}
+
+.skill-lead {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.skill-tech-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  background: var(--skill-tint, rgba(99, 102, 241, 0.16));
+  color: var(--skill-fg, #a5b4fc);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.skill-glass-card:hover .skill-tech-icon {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+.skill-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
 }
 
 .skill-name {
   color: var(--text);
+  font-weight: 700;
+  font-size: 1.04rem;
+  line-height: 1.25;
   letter-spacing: 0.01em;
 }
 
 .skill-pct {
-  color: #a5b4fc;
-  background: rgba(99, 102, 241, 0.14);
-  border: 1px solid rgba(99, 102, 241, 0.28);
-  padding: 0.18rem 0.65rem;
+  flex-shrink: 0;
+  color: var(--skill-fg, #a5b4fc);
+  background: var(--skill-tint, rgba(99, 102, 241, 0.14));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  padding: 0.22rem 0.65rem;
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 700;
@@ -121,12 +162,12 @@
 }
 
 .skill-detail {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: var(--text-muted, #94a3b8);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  margin: 0.1rem 0 0;
+  margin: 0;
 }
 
 @media (max-width: 992px) {

@@ -161,6 +161,39 @@ export class Skills implements OnInit, OnDestroy {
     return 'fill-blue';
   }
 
+  getSkillTone(category: string): string {
+    const cat = category?.toLowerCase() || '';
+    if (cat.includes('front')) return 'tone-blue';
+    if (cat.includes('back')) return 'tone-green';
+    if (cat.includes('donn') || cat.includes('database')) return 'tone-cyan';
+    if (cat.includes('outil') || cat.includes('devops')) return 'tone-purple';
+    if (cat.includes('ui') || cat.includes('ux') || cat.includes('design')) return 'tone-yellow';
+    return 'tone-blue';
+  }
+
+  getSkillIcon(name: string, category: string): string {
+    const n = (name || '').toLowerCase();
+    if (n.includes('angular')) return 'fab fa-angular';
+    if (n.includes('react')) return 'fab fa-react';
+    if (n.includes('vue') || n.includes('nuxt')) return 'fab fa-vuejs';
+    if (n.includes('laravel')) return 'fab fa-laravel';
+    if (n.includes('php')) return 'fab fa-php';
+    if (n.includes('java') && !n.includes('javascript')) return 'fab fa-java';
+    if (n.includes('node') || n.includes('express')) return 'fab fa-node-js';
+    if (n.includes('javascript') || n.includes('typescript')) return 'fab fa-js-square';
+    if (n.includes('html')) return 'fab fa-html5';
+    if (n.includes('css') || n.includes('tailwind')) return 'fab fa-css3-alt';
+    if (n.includes('docker')) return 'fab fa-docker';
+    if (n.includes('git')) return 'fab fa-git-alt';
+    if (n.includes('sql') || n.includes('mongo') || n.includes('base')) return 'fas fa-database';
+    const cat = (category || '').toLowerCase();
+    if (cat.includes('front')) return 'fas fa-code';
+    if (cat.includes('back')) return 'fas fa-server';
+    if (cat.includes('donn') || cat.includes('database')) return 'fas fa-database';
+    if (cat.includes('outil') || cat.includes('devops')) return 'fas fa-cogs';
+    return 'fas fa-layer-group';
+  }
+
   ngOnDestroy(): void {
     this.ctx?.revert();
     this.ctx = null;

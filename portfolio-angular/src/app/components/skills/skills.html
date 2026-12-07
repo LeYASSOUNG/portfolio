@@ -15,9 +15,17 @@
         <h3 class="skill-title">{{ translation.translate('skills.tech_title') }}</h3>
         <div class="skill-cards-container">
           @for (skill of skills(); track skill.id) {
-          <div class="skill-glass-card glass-card magnetic">
-            <div class="skill-info">
-              <span class="skill-name" id="skill-{{skill.id}}">{{ skill.name }}</span>
+          <div class="skill-glass-card glass-card magnetic" [ngClass]="getSkillTone(skill.category)">
+            <div class="skill-card-top">
+              <div class="skill-lead">
+                <div class="skill-tech-icon" aria-hidden="true">
+                  <i [class]="getSkillIcon(skill.name, skill.category)"></i>
+                </div>
+                <div class="skill-meta">
+                  <span class="skill-name" id="skill-{{skill.id}}">{{ skill.name }}</span>
+                  <span class="skill-detail">{{ skill.category }}</span>
+                </div>
+              </div>
               <span class="skill-pct" [attr.data-level]="skill.level" aria-hidden="true">{{ skill.level }}%</span>
             </div>
             <!-- role="progressbar" expose la valeur aux lecteurs d'écran -->
@@ -32,7 +40,6 @@
             >
               <div class="progress-fill" [ngClass]="getCategoryColor(skill.category)" [style.width.%]="skill.level"></div>
             </div>
-            <p class="skill-detail">{{ skill.category }}</p>
           </div>
           }
         </div>
