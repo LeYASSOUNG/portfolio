@@ -2,13 +2,11 @@ import { Component, OnInit, signal, computed } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { Navbar } from '../navbar/navbar';
-import { Footer } from '../footer/footer';
 
 @Component({
   selector: 'app-blog',
   standalone: true,
-  imports: [DatePipe, RouterModule, Navbar, Footer],
+  imports: [DatePipe, RouterModule],
   templateUrl: './blog.html',
   styleUrl: './blog.css'
 })

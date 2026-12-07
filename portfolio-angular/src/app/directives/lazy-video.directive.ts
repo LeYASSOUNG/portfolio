@@ -30,6 +30,7 @@ export class LazyVideoDirective implements AfterViewInit, OnDestroy {
   appLazyVideoAutoplay = input<boolean>(true);
   appLazyVideoDisableOnMobile = input<boolean>(false);
   appLazyVideoPreload = input<'none' | 'metadata' | 'auto'>('none');
+  appLazyVideoEager = input<boolean>(false);
 
   videoUnavailable = output<void>();
 
@@ -103,6 +104,15 @@ export class LazyVideoDirective implements AfterViewInit, OnDestroy {
         },
         { signal },
       );
+
+      if (this.appLazyVideoEager()) {
+        this.isVisible = true;
+        this.loadSources();
+        if (this.appLazyVideoAutoplay() && !this.document.hidden) {
+          this.safePlay(video);
+        }
+        return;
+      }
 
       if (typeof IntersectionObserver !== 'undefined') {
         this.observer = new IntersectionObserver(

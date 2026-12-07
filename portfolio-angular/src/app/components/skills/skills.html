@@ -14,7 +14,7 @@
       <div appReveal>
         <h3 class="skill-title">{{ translation.translate('skills.tech_title') }}</h3>
         <div class="skill-cards-container">
-          @for (skill of skills(); track skill.id) {
+          @for (skill of skills(); track skill.id + '-' + skill.name) {
           <div class="skill-glass-card glass-card magnetic" [ngClass]="getSkillTone(skill.category)">
             <div class="skill-card-top">
               <div class="skill-lead">

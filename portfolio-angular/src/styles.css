@@ -10,7 +10,7 @@ html, body {
   max-width: 100%;
 }
 
-body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brands):not(.fa-regular) {
+body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brands):not(.fa-regular):not(.code-editor):not(.code-editor *) {
   font-family: 'Times New Roman', serif;
 }
 
@@ -583,13 +583,44 @@ body:not(.light-theme) .btn-outline {
 
 /* Mobile drawer: solid background & above Chatbot FAB */
 .mobile-menu,
-.mobile-menu-inner {
+.mobile-menu-inner,
+.mobile-overlay {
   background: rgba(9, 13, 22, 0.98) !important;
   position: relative;
   z-index: 10001;
 }
 
+html:not(.dark) .mobile-menu,
+html:not(.dark) .mobile-menu-inner,
+html:not(.dark) .mobile-overlay,
 body.light-theme .mobile-menu,
-body.light-theme .mobile-menu-inner {
+body.light-theme .mobile-menu-inner,
+body.light-theme .mobile-overlay {
   background: rgba(255, 255, 255, 0.98) !important;
+}
+
+/* Light mode form input contrast */
+html:not(.dark) .glass-input,
+body.light-theme .glass-input {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+
+html:not(.dark) .glass-input::placeholder,
+body.light-theme .glass-input::placeholder {
+  color: #64748b;
+}
+
+/* Separate Back-to-Top button from Chatbot FAB */
+.back-to-top {
+  bottom: 6.5rem !important;
+  right: 2rem !important;
+}
+
+@media (max-width: 768px) {
+  .back-to-top {
+    bottom: 5.75rem !important;
+    right: 1.25rem !important;
+  }
 }
