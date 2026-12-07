@@ -406,17 +406,23 @@ body.light-theme .tilt-spotlight::after {
 }
 
 /* =========================================
-   Vidéo de fond Hero (Lot A)
+   Vidéo de fond globale (toutes les pages)
    ========================================= */
 .hero-video-wrap {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  aspect-ratio: 16 / 9;
-  min-height: 100%;
-  width: 100%;
+  width: 100vw;
+  height: 100vh;
+}
+
+#main-content,
+app-navbar,
+app-footer {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-bg-video {
@@ -428,7 +434,7 @@ body.light-theme .tilt-spotlight::after {
 }
 
 .hero-bg-video.is-ready {
-  opacity: 0.85;
+  opacity: 0.65;
 }
 
 .hero-video-overlay {
@@ -436,24 +442,24 @@ body.light-theme .tilt-spotlight::after {
   inset: 0;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--bg-body, #090d16) 35%, transparent) 0%,
-    color-mix(in srgb, var(--bg-body, #090d16) 15%, transparent) 50%,
-    var(--bg-body, #090d16) 95%
+    rgba(9, 13, 22, 0.45) 0%,
+    rgba(9, 13, 22, 0.58) 50%,
+    rgba(9, 13, 22, 0.72) 100%
   );
 }
 
 html:not(.dark) .hero-bg-video.is-ready,
 body.light-theme .hero-bg-video.is-ready {
-  opacity: 0.45;
+  opacity: 0.35;
 }
 
 html:not(.dark) .hero-video-overlay,
 body.light-theme .hero-video-overlay {
   background: linear-gradient(
     180deg,
-    rgba(248, 250, 252, 0.78) 0%,
-    rgba(248, 250, 252, 0.55) 50%,
-    var(--bg-section, #f8fafc) 100%
+    rgba(248, 250, 252, 0.72) 0%,
+    rgba(248, 250, 252, 0.78) 50%,
+    rgba(248, 250, 252, 0.85) 100%
   );
 }
 

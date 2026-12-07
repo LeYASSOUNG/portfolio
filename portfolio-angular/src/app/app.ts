@@ -8,12 +8,14 @@ import { Footer } from './components/footer/footer';
 import { Chatbot } from './components/chatbot/chatbot';
 import { ApiService } from './services/api.service';
 import { MotionService } from './services/motion.service';
+import { LazyVideoDirective } from './directives/lazy-video.directive';
+import { HERO_VIDEO_CONFIG } from './data/project-media.data';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar, Footer, Chatbot],
+  imports: [RouterOutlet, Navbar, Footer, Chatbot, LazyVideoDirective],
   templateUrl: './app.html',
 })
 /**
@@ -50,6 +52,8 @@ export class App implements AfterViewInit, OnInit, OnDestroy {
   deferredPrompt: any = null;
   showInstallBanner = false;
   showPreloader = signal(false);
+  readonly heroVideo = HERO_VIDEO_CONFIG;
+  heroVideoFailed = false;
 
   private destroyRef = inject(DestroyRef);
   private motion = inject(MotionService);

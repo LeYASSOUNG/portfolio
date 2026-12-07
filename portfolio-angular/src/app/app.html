@@ -1,3 +1,20 @@
+<!-- Vidéo de fond globale sur toutes les pages -->
+@if (heroVideo.enabled && !heroVideoFailed) {
+  <div class="hero-video-wrap" aria-hidden="true">
+    <video
+      appLazyVideo
+      [appLazyVideoWebm]="heroVideo.webm"
+      [appLazyVideoMp4]="heroVideo.mp4"
+      [appLazyVideoPoster]="heroVideo.poster"
+      [appLazyVideoDisableOnMobile]="true"
+      appLazyVideoPreload="metadata"
+      class="hero-bg-video"
+      (videoUnavailable)="heroVideoFailed = true"
+    ></video>
+    <div class="hero-video-overlay"></div>
+  </div>
+}
+
 @if (showPreloader()) {
   <div class="site-preloader" id="sitePreloader" aria-hidden="true">
     <div class="preloader-inner">
