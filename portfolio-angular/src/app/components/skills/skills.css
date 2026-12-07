@@ -36,66 +36,114 @@
 /* ── Cartes d'Expertise Technique ────────────────────────────── */
 .skill-cards-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.35rem;
 }
 
 .skill-glass-card {
-  padding: 1.25rem 1.5rem;
-  border-radius: 16px;
-  background: var(--bg-card, rgba(15, 23, 42, 0.4));
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  position: relative;
+  padding: 1.45rem 1.6rem;
+  border-radius: 20px;
+  background: var(--bg-card, rgba(15, 23, 42, 0.55));
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 14px 34px -18px rgba(2, 6, 23, 0.6);
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  transition: all 0.3s var(--ease, ease);
+  gap: 0.75rem;
+  overflow: hidden;
+  transition: transform 0.35s var(--ease, ease), border-color 0.35s var(--ease, ease), box-shadow 0.35s var(--ease, ease);
+}
+
+.skill-glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-blue, #6366f1), var(--accent-cyan, #06b6d4), var(--accent-purple, #8b5cf6));
+  opacity: 0.65;
+  transition: opacity 0.35s var(--ease, ease);
 }
 
 .skill-glass-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(99, 102, 241, 0.3);
-  box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.3);
+  transform: translateY(-5px);
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 22px 44px -18px rgba(99, 102, 241, 0.28);
+}
+
+.skill-glass-card:hover::before {
+  opacity: 1;
 }
 
 .skill-info {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.75rem;
   font-weight: 700;
-  font-size: 1.1rem;
+  font-size: 1.08rem;
 }
 
 .skill-name {
   color: var(--text);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
 }
 
 .skill-pct {
-  color: var(--color-primary, #6366f1);
-  font-family: 'Space Grotesk', sans-serif;
+  color: #a5b4fc;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(99, 102, 241, 0.28);
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+:host-context(body.light-theme) .skill-pct {
+  color: #4f46e5;
+  background: rgba(99, 102, 241, 0.1);
 }
 
 .progress-bar {
   width: 100%;
-  height: 6px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  border-radius: 99px;
+  border-radius: 999px;
   transform-origin: left center;
 }
 
 .skill-detail {
-  font-size: 0.85rem;
+  font-size: 0.76rem;
   color: var(--text-muted, #94a3b8);
-  font-weight: 500;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-top: 0.2rem;
+  letter-spacing: 0.06em;
+  margin: 0.1rem 0 0;
+}
+
+@media (max-width: 992px) {
+  .skill-cards-container {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .skill-cards-container {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .skill-glass-card {
+    padding: 1.25rem 1.35rem;
+  }
 }
 
 /* ── Couleurs Dynamiques des Jauges ──────────────────────────── */
