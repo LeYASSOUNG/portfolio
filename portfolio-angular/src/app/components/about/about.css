@@ -136,70 +136,90 @@
 }
 
 /* ── Premium Timeline ── */
+.journey-area {
+  margin-top: 4rem;
+}
+
 .premium-timeline {
   position: relative;
-  padding: 2rem 0;
-  margin-top: 2rem;
+  max-width: 1040px;
+  margin: 2.5rem auto 0;
+  padding: 1rem 0 2rem;
+}
+
+/* Centered gradient spine on desktop */
+.premium-timeline::before {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(99, 102, 241, 0.55) 12%,
+    rgba(6, 182, 212, 0.55) 55%,
+    rgba(168, 85, 247, 0.45) 88%,
+    transparent 100%
+  );
+  z-index: 0;
 }
 
 .timeline-item {
   position: relative;
-  padding-left: 3.5rem;
-  margin-bottom: 3rem;
+  width: 50%;
+  padding: 0 2.75rem 2.75rem 0;
+  box-sizing: border-box;
+}
+
+.timeline-item:nth-child(even) {
+  margin-left: 50%;
+  padding: 0 0 2.75rem 2.75rem;
 }
 
 .timeline-item:last-child {
-  margin-bottom: 0;
+  padding-bottom: 0;
 }
 
-/* Vertical line */
+/* Connector line is handled by .premium-timeline::before on desktop */
 .marker-line {
-  position: absolute;
-  top: 30px;
-  bottom: -3rem; /* Connects to next item */
-  left: 9px;
-  width: 2px;
-  background: var(--border);
-  z-index: 0;
-  transition: background 0.5s ease;
-}
-
-.timeline-item:last-child .marker-line {
   display: none;
 }
 
-/* The dot */
+/* Glowing milestone dot */
 .marker-dot {
   position: absolute;
-  top: 10px;
-  left: 0;
+  top: 1.55rem;
+  right: -10px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--bg-section);
-  border: 3px solid var(--border);
-  z-index: 1;
-  transition: all 0.5s ease;
+  background: linear-gradient(135deg, var(--accent-blue, #6366f1), var(--accent-cyan, #06b6d4));
+  border: 3px solid var(--bg-body, #090d16);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18), 0 0 18px rgba(6, 182, 212, 0.45);
+  z-index: 2;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
 }
 
-/* Interactive state when scrolled into view (.visible from app.ts .reveal) */
-.timeline-item.visible .marker-dot {
-  border-color: var(--accent-cyan);
-  background: var(--accent-blue);
-  box-shadow: 0 0 15px var(--accent-cyan), inset 0 0 5px rgba(255, 255, 255, 0.5);
-  transform: scale(1.2);
+.timeline-item:nth-child(even) .marker-dot {
+  right: auto;
+  left: -10px;
 }
 
-.timeline-item.visible .marker-line {
-  background: linear-gradient(to bottom, var(--accent-cyan), var(--border));
+.timeline-item:hover .marker-dot {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 6px rgba(6, 182, 212, 0.24), 0 0 24px rgba(6, 182, 212, 0.65);
 }
 
 .timeline-content {
-  padding: 2rem;
-  border-radius: 16px;
-  border: 1px solid var(--border);
+  padding: 1.75rem 1.85rem;
+  border-radius: 20px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
   background: var(--bg-card);
-  transition: all 0.4s var(--ease);
+  box-shadow: 0 14px 36px -18px rgba(2, 6, 23, 0.65);
+  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
   position: relative;
   overflow: hidden;
 }
@@ -209,58 +229,111 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 4px;
-  height: 100%;
-  background: var(--grad-main);
-  opacity: 0.5;
-  transition: opacity 0.4s var(--ease);
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-blue, #6366f1), var(--accent-cyan, #06b6d4), var(--accent-purple, #8b5cf6));
+  opacity: 0.75;
+  transition: opacity 0.35s var(--ease);
 }
 
-.timeline-item.visible .timeline-content::before {
+.timeline-item:hover .timeline-content {
+  transform: translateY(-4px);
+  border-color: rgba(99, 102, 241, 0.42);
+  box-shadow: 0 22px 44px -18px rgba(99, 102, 241, 0.28);
+}
+
+.timeline-item:hover .timeline-content::before {
   opacity: 1;
-}
-
-.timeline-item.visible .timeline-content:hover {
-  transform: translateY(-5px);
-  border-color: rgba(99, 102, 241, 0.3);
 }
 
 .timeline-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 0.5rem;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
 }
 
 .timeline-header h4 {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 700;
   color: var(--text);
   margin: 0;
+  line-height: 1.3;
+  flex: 1 1 200px;
 }
 
 .timeline-date {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--accent-cyan);
-  background: rgba(6, 182, 212, 0.1);
-  padding: 0.4rem 1rem;
-  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-cyan, #06b6d4);
+  background: rgba(6, 182, 212, 0.12);
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  border: 1px solid rgba(6, 182, 212, 0.2);
+  gap: 0.45rem;
+  border: 1px solid rgba(6, 182, 212, 0.28);
+  white-space: nowrap;
 }
 
 .timeline-org {
-  font-weight: bold;
-  color: var(--text);
-  margin-bottom: 1rem;
-  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 700;
+  color: #a5b4fc;
+  margin-bottom: 0.85rem;
+  font-size: 0.98rem;
+}
+
+.timeline-org i {
+  font-size: 0.85rem;
+  color: var(--accent-purple, #8b5cf6);
 }
 
 .timeline-desc {
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: 1.65;
+  font-size: 0.94rem;
+  margin: 0;
+}
+
+:host-context(body.light-theme) .timeline-org {
+  color: #4f46e5;
+}
+
+:host-context(body.light-theme) .timeline-date {
+  color: #0e7490;
+  background: rgba(6, 182, 212, 0.1);
+}
+
+@media (max-width: 900px) {
+  .premium-timeline::before {
+    left: 11px;
+    transform: none;
+  }
+
+  .timeline-item,
+  .timeline-item:nth-child(even) {
+    width: 100%;
+    margin-left: 0;
+    padding: 0 0 2rem 2.75rem;
+  }
+
+  .timeline-item:last-child {
+    padding-bottom: 0;
+  }
+
+  .marker-dot,
+  .timeline-item:nth-child(even) .marker-dot {
+    left: 2px;
+    right: auto;
+    top: 1.35rem;
+  }
+
+  .timeline-content {
+    padding: 1.4rem 1.35rem;
+  }
 }
