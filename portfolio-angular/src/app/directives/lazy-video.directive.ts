@@ -108,6 +108,9 @@ export class LazyVideoDirective implements AfterViewInit, OnDestroy {
       if (this.appLazyVideoEager()) {
         this.isVisible = true;
         this.loadSources();
+        if (video.readyState >= 2) {
+          markReady();
+        }
         if (this.appLazyVideoAutoplay() && !this.document.hidden) {
           this.safePlay(video);
         }

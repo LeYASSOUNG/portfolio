@@ -6,9 +6,13 @@
       [appLazyVideoWebm]="heroVideo.webm"
       [appLazyVideoMp4]="heroVideo.mp4"
       [appLazyVideoPoster]="heroVideo.poster"
-      [appLazyVideoDisableOnMobile]="true"
+      [appLazyVideoDisableOnMobile]="false"
       [appLazyVideoEager]="true"
-      appLazyVideoPreload="metadata"
+      appLazyVideoPreload="auto"
+      autoplay
+      muted
+      loop
+      playsinline
       class="hero-bg-video"
       (videoUnavailable)="heroVideoFailed = true"
     ></video>
