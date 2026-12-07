@@ -8,26 +8,27 @@
    ============================================================ */
 
 :host {
-  --notion-bg: #ffffff;
-  --notion-sidebar: #fbfbfa;
-  --notion-sidebar-hover: rgba(55, 53, 47, 0.06);
-  --notion-sidebar-active: rgba(55, 53, 47, 0.08);
-  --notion-border: #edece9;
-  --notion-border-light: #f4f3f0;
-  --notion-text: #37352f;
-  --notion-text-muted: #787774;
-  --notion-text-light: #9b9a97;
+  --notion-bg: rgba(15, 23, 42, 0.78);
+  --notion-surface: rgba(15, 23, 42, 0.9);
+  --notion-sidebar: rgba(9, 13, 22, 0.92);
+  --notion-sidebar-hover: rgba(99, 102, 241, 0.12);
+  --notion-sidebar-active: rgba(99, 102, 241, 0.2);
+  --notion-border: rgba(148, 163, 184, 0.18);
+  --notion-border-light: rgba(148, 163, 184, 0.1);
+  --notion-text: #f8fafc;
+  --notion-text-muted: #94a3b8;
+  --notion-text-light: #64748b;
   
   /* Notion pastel tags */
-  --notion-gray: #f1f1ef;
+  --notion-gray: rgba(148, 163, 184, 0.12);
   --notion-brown: #f4eeee;
   --notion-orange: #faece3;
-  --notion-yellow: #fbf3db;
-  --notion-green: #edf3ec;
-  --notion-blue: #e7f3f8;
-  --notion-purple: #f4f0f7;
+  --notion-yellow: rgba(245, 158, 11, 0.15);
+  --notion-green: rgba(16, 185, 129, 0.14);
+  --notion-blue: rgba(59, 130, 246, 0.16);
+  --notion-purple: rgba(139, 92, 246, 0.16);
   --notion-pink: #fbf0f4;
-  --notion-red: #fdebec;
+  --notion-red: rgba(239, 68, 68, 0.15);
 
   --notion-font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --notion-radius-sm: 4px;
@@ -40,7 +41,10 @@
 .dashboard-wrapper {
   display: flex;
   min-height: 100vh;
-  background: var(--notion-bg);
+  background:
+    radial-gradient(circle at 12% 12%, rgba(99, 102, 241, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(6, 182, 212, 0.1), transparent 42%),
+    #090d16;
   font-family: var(--notion-font);
   color: var(--notion-text);
   font-size: 14px;
@@ -86,7 +90,7 @@
   width: 26px;
   height: 26px;
   border-radius: var(--notion-radius-sm);
-  background: #2f343b;
+  background: #6366f1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -176,12 +180,12 @@
 
 .msg-count-badge.badge-warning {
   background: var(--notion-yellow);
-  color: #8f6b00;
+  color: #fbbf24;
 }
 
 .msg-count-badge.badge-danger {
   background: var(--notion-red);
-  color: #c93b3b;
+  color: #f87171;
 }
 
 /* Sidebar Footer & Logout */
@@ -218,7 +222,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--notion-bg);
+  background: transparent;
 }
 
 /* Top bar / Breadcrumb */
@@ -227,7 +231,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 2.5rem;
-  background: var(--notion-bg);
+  background: rgba(9, 13, 22, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--notion-border-light);
   position: sticky;
   top: 0;
@@ -261,16 +267,16 @@
   gap: 0.4rem;
   padding: 0.25rem 0.65rem;
   background: var(--notion-green);
-  border: 1px solid #d3e5d0;
+  border: 1px solid rgba(16, 185, 129, 0.32);
   border-radius: 14px;
-  color: #2b7832;
+  color: #34d399;
   font-size: 0.75rem;
   font-weight: 500;
 }
 
 .status-dot {
   font-size: 0.45rem;
-  color: #2b7832;
+  color: #34d399;
 }
 
 /* ── Dashboard Content Canvas ─────────────────────────────── */
@@ -303,7 +309,7 @@
 }
 
 .stat-card:hover {
-  border-color: #d0ceca;
+  border-color: rgba(99, 102, 241, 0.45);
   box-shadow: 0 1px 3px rgba(0,0,0,0.03);
 }
 
@@ -329,11 +335,11 @@
   font-size: 0.8rem;
 }
 
-.stat-icon.blue   { background: var(--notion-blue); color: #0b6e99; }
-.stat-icon.purple { background: var(--notion-purple); color: #6940a5; }
-.stat-icon.cyan   { background: var(--notion-blue); color: #0b6e99; }
-.stat-icon.green, .stat-icon.emerald { background: var(--notion-green); color: #2b7832; }
-.stat-icon.amber  { background: var(--notion-yellow); color: #8f6b00; }
+.stat-icon.blue   { background: var(--notion-blue); color: #60a5fa; }
+.stat-icon.purple { background: var(--notion-purple); color: #a78bfa; }
+.stat-icon.cyan   { background: var(--notion-blue); color: #60a5fa; }
+.stat-icon.green, .stat-icon.emerald { background: var(--notion-green); color: #34d399; }
+.stat-icon.amber  { background: var(--notion-yellow); color: #fbbf24; }
 
 .stat-value {
   font-size: 1.75rem;
@@ -488,7 +494,7 @@ button.btn-primary:hover {
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.85rem;
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   border: 1px solid var(--notion-border);
   border-radius: var(--notion-radius);
   color: var(--notion-text);
@@ -523,7 +529,7 @@ button.btn-primary:hover {
 
 .btn-delete-sm:hover {
   background: var(--notion-red);
-  color: #c93b3b;
+  color: #f87171;
   border-color: #f7d2d2;
 }
 
@@ -545,17 +551,17 @@ button.btn-primary:hover {
 
 .btn-icon.btn-edit:hover {
   background: var(--notion-blue);
-  color: #0b6e99;
+  color: #60a5fa;
 }
 
 .btn-icon.btn-danger:hover {
   background: var(--notion-red);
-  color: #c93b3b;
+  color: #f87171;
 }
 
 /* ── Notion Forms & Inputs ────────────────────────────────── */
 .form-input {
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   border: 1px solid var(--notion-border);
   border-radius: var(--notion-radius);
   padding: 0.5rem 0.75rem;
@@ -664,7 +670,7 @@ button.btn-primary:hover {
 }
 
 .project-card:hover {
-  border-color: #d0ceca;
+  border-color: rgba(99, 102, 241, 0.45);
   box-shadow: 0 2px 6px rgba(0,0,0,0.04);
 }
 
@@ -703,7 +709,7 @@ button.btn-primary:hover {
 
 .btn-delete-card:hover {
   background: var(--notion-red);
-  color: #c93b3b;
+  color: #f87171;
 }
 
 .btn-edit-card {
@@ -712,7 +718,7 @@ button.btn-primary:hover {
 
 .btn-edit-card:hover {
   background: var(--notion-blue);
-  color: #0b6e99;
+  color: #60a5fa;
 }
 
 .project-card-links {
@@ -758,7 +764,7 @@ button.btn-primary:hover {
 
 .badge-published {
   background: var(--notion-green);
-  color: #2b7832;
+  color: #34d399;
 }
 
 .badge-draft {
@@ -775,11 +781,11 @@ button.btn-primary:hover {
 }
 .tag-green {
   background: var(--notion-green);
-  color: #2b7832;
+  color: #34d399;
 }
 .tag-yellow {
   background: var(--notion-yellow);
-  color: #8f6b00;
+  color: #fbbf24;
 }
 
 /* ── Markdown Editor (Notion Page Edit Mode) ──────────────── */
@@ -817,7 +823,7 @@ button.btn-primary:hover {
 }
 
 .md-tab.active {
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   color: var(--notion-text);
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0,0,0,0.06);
@@ -828,7 +834,7 @@ button.btn-primary:hover {
   gap: 0.2rem;
   padding: 0.4rem 0.6rem;
   border-bottom: 1px solid var(--notion-border-light);
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
 }
 
 .btn-toolbar {
@@ -860,7 +866,7 @@ button.btn-primary:hover {
 
 .markdown-preview-container {
   padding: 1.5rem;
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   min-height: 280px;
   color: var(--notion-text);
   line-height: 1.65;
@@ -921,7 +927,7 @@ button.btn-primary:hover {
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.85rem;
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   border: 1px solid var(--notion-border);
   border-radius: var(--notion-radius);
   color: var(--notion-text);
@@ -934,7 +940,7 @@ button.btn-primary:hover {
 
 .analytics-refresh-btn:hover {
   background: var(--notion-sidebar);
-  border-color: #d0ceca;
+  border-color: rgba(99, 102, 241, 0.45);
 }
 
 /* Analytics KPI Row */
@@ -957,7 +963,7 @@ button.btn-primary:hover {
 }
 
 .analytics-kpi-card:hover {
-  border-color: #d0ceca;
+  border-color: rgba(99, 102, 241, 0.45);
   box-shadow: 0 1px 3px rgba(0,0,0,0.03);
 }
 
@@ -972,9 +978,9 @@ button.btn-primary:hover {
   flex-shrink: 0;
 }
 
-.kpi-blue .kpi-icon-wrap   { background: var(--notion-blue); color: #0b6e99; }
-.kpi-purple .kpi-icon-wrap { background: var(--notion-purple); color: #6940a5; }
-.kpi-green .kpi-icon-wrap  { background: var(--notion-green); color: #2b7832; }
+.kpi-blue .kpi-icon-wrap   { background: var(--notion-blue); color: #60a5fa; }
+.kpi-purple .kpi-icon-wrap { background: var(--notion-purple); color: #a78bfa; }
+.kpi-green .kpi-icon-wrap  { background: var(--notion-green); color: #34d399; }
 
 .kpi-body {
   display: flex;
@@ -1056,7 +1062,7 @@ button.btn-primary:hover {
 
 .analytics-panel-badge.live {
   background: var(--notion-green);
-  color: #2b7832;
+  color: #34d399;
   font-weight: 600;
 }
 
@@ -1098,7 +1104,7 @@ button.btn-primary:hover {
   flex-shrink: 0;
 }
 
-.top-item-rank.rank-gold   { background: var(--notion-yellow); color: #8f6b00; }
+.top-item-rank.rank-gold   { background: var(--notion-yellow); color: #fbbf24; }
 .top-item-rank.rank-silver { background: #e5e5e4; color: #444; }
 .top-item-rank.rank-bronze { background: var(--notion-orange); color: #c2612b; }
 
@@ -1178,7 +1184,7 @@ button.btn-primary:hover {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #2b7832;
+  background: #34d399;
   flex-shrink: 0;
 }
 
@@ -1264,14 +1270,14 @@ button.btn-primary:hover {
 
 .security-msg.success {
   background: var(--notion-green);
-  border: 1px solid #d3e5d0;
-  color: #2b7832;
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #34d399;
 }
 
 .security-msg.error {
   background: var(--notion-red);
   border: 1px solid #f8d3d5;
-  color: #c93b3b;
+  color: #f87171;
 }
 
 /* Toast */
@@ -1287,17 +1293,17 @@ button.btn-primary:hover {
   gap: 0.6rem;
   box-shadow: 0 4px 16px rgba(0,0,0,0.08);
   z-index: 1000;
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   border: 1px solid var(--notion-border);
   color: var(--notion-text);
 }
 
 .admin-toast.success {
-  border-left: 4px solid #2b7832;
+  border-left: 4px solid #34d399;
 }
 
 .admin-toast.error {
-  border-left: 4px solid #c93b3b;
+  border-left: 4px solid #f87171;
 }
 
 /* Modal */
@@ -1314,7 +1320,7 @@ button.btn-primary:hover {
 }
 
 .admin-modal-content {
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   border: 1px solid var(--notion-border);
   border-radius: var(--notion-radius-lg);
   width: 90%;
@@ -1431,7 +1437,7 @@ button.btn-primary:hover {
 }
 
 .media-card {
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   border: 1px solid var(--notion-border);
   border-radius: var(--notion-radius-md);
   overflow: hidden;
@@ -1439,7 +1445,7 @@ button.btn-primary:hover {
 }
 
 .media-card:hover {
-  border-color: #d0ceca;
+  border-color: rgba(99, 102, 241, 0.45);
   box-shadow: 0 1px 4px rgba(0,0,0,0.05);
 }
 
@@ -1515,7 +1521,7 @@ button.btn-primary:hover {
   padding: 0.48rem 0.9rem;
   border-radius: var(--notion-radius-md);
   border: 1px solid var(--notion-border);
-  background: #ffffff;
+  background: var(--notion-surface, rgba(15, 23, 42, 0.9));
   color: var(--notion-text);
   font-size: 0.83rem;
   font-weight: 500;
@@ -1527,19 +1533,19 @@ button.btn-primary:hover {
 
 .quick-action-pill:hover {
   background: var(--notion-sidebar);
-  border-color: #d0ceca;
+  border-color: rgba(99, 102, 241, 0.45);
   transform: translateY(-1px);
 }
 
 .quick-action-pill--primary {
-  background: #2f343b;
-  border-color: #2f343b;
+  background: #6366f1;
+  border-color: #6366f1;
   color: #ffffff;
 }
 
 .quick-action-pill--primary:hover {
-  background: #1f2328;
-  border-color: #1f2328;
+  background: #4f46e5;
+  border-color: #4f46e5;
 }
 
 .quick-action-pill--ghost {
@@ -1548,7 +1554,7 @@ button.btn-primary:hover {
 
 .quick-action-badge {
   background: var(--notion-blue);
-  color: #0e628f;
+  color: #60a5fa;
   border-radius: 999px;
   padding: 1px 7px;
   font-size: 0.72rem;
@@ -1557,7 +1563,7 @@ button.btn-primary:hover {
 
 .quick-action-badge--warn {
   background: var(--notion-yellow);
-  color: #8f6b00;
+  color: #fbbf24;
 }
 
 .stat-card--clickable {
@@ -1567,7 +1573,7 @@ button.btn-primary:hover {
 
 .stat-card--clickable:hover {
   transform: translateY(-2px);
-  border-color: #d0ceca;
+  border-color: rgba(99, 102, 241, 0.45);
   box-shadow: 0 6px 18px -10px rgba(0, 0, 0, 0.14);
 }
 
