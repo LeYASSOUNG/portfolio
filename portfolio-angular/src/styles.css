@@ -113,7 +113,7 @@ body, body *:not(.fa):not(.fas):not(.fab):not(.far):not(.fa-solid):not(.fa-brand
 .pwa-install-content strong {
   display: block;
   font-size: 1rem;
-  color: #fff;
+  color: var(--text, #fff);
 }
 
 .pwa-install-content p {
@@ -418,11 +418,23 @@ body.light-theme .tilt-spotlight::after {
   height: 100vh;
 }
 
+app-navbar {
+  position: relative;
+  z-index: 1000;
+}
+
 #main-content,
-app-navbar,
 app-footer {
   position: relative;
   z-index: 1;
+}
+
+.hero-section {
+  background-color: transparent !important;
+}
+
+.hero-section::before {
+  display: none;
 }
 
 .hero-bg-video {

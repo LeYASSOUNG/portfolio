@@ -183,6 +183,15 @@
   padding-bottom: 0;
 }
 
+/* Reset global .timeline-marker from style.css so .marker-dot positions relative to .timeline-item */
+.timeline-marker {
+  position: static;
+  left: auto;
+  top: auto;
+  height: auto;
+  display: block;
+}
+
 /* Connector line is handled by .premium-timeline::before on desktop */
 .marker-line {
   display: none;

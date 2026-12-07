@@ -180,7 +180,8 @@ export class Skills implements OnInit, OnDestroy {
     if (n.includes('php')) return 'fab fa-php';
     if (n.includes('java') && !n.includes('javascript')) return 'fab fa-java';
     if (n.includes('node') || n.includes('express')) return 'fab fa-node-js';
-    if (n.includes('javascript') || n.includes('typescript')) return 'fab fa-js-square';
+    if (n.includes('typescript')) return 'fas fa-code';
+    if (n.includes('javascript')) return 'fab fa-js-square';
     if (n.includes('html')) return 'fab fa-html5';
     if (n.includes('css') || n.includes('tailwind')) return 'fab fa-css3-alt';
     if (n.includes('docker')) return 'fab fa-docker';
