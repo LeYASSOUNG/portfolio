@@ -89,7 +89,9 @@ export class Guestbook implements OnInit {
   logout() {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem('auth_token');
+      localStorage.removeItem('admin_token');
     }
+    this.user.set(null);
     this.isAuthenticated.set(false);
   }
 

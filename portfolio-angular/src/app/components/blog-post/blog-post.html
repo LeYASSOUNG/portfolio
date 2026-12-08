@@ -67,6 +67,12 @@
         </div>
       </section>
     </article>
+  } @else if (notFound()) {
+    <div class="blog-loading">
+      <i class="fas fa-exclamation-triangle"></i>
+      <p>Article introuvable ou indisponible.</p>
+      <a routerLink="/blog" class="btn-outline mt-15">Retour au blog</a>
+    </div>
   } @else {
     <div class="blog-loading">
       <i class="fas fa-spinner fa-spin"></i>

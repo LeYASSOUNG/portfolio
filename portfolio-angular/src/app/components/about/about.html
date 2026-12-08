@@ -104,7 +104,7 @@
           <div class="github-repos-grid">
             @for (repo of githubStats().top_repos; track repo.name) {
               <div class="github-repo-card glass-card magnetic">
-                <h5><a [href]="repo.html_url" target="_blank"><i class="fas fa-bookmark"></i> {{ repo.name }}</a></h5>
+                <h5><a [href]="repo.html_url" target="_blank" rel="noopener noreferrer"><i class="fas fa-bookmark"></i> {{ repo.name }}</a></h5>
                 <p>{{ repo.description || 'Aucune description fournie.' }}</p>
                 <div class="repo-meta">
                   @if (repo.language) {

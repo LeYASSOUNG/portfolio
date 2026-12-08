@@ -110,9 +110,9 @@ class MediaController extends Controller
      */
     public function destroy(Request $request)
     {
-        $path = $request->query('path');
+        $path = trim((string) $request->query('path', ''), '/');
         $path = str_replace('..', '', $path);
-        if (!$path || !str_starts_with($path, 'uploads')) {
+        if (!$path || $path === 'uploads' || !str_starts_with($path, 'uploads/')) {
              return response()->json(['message' => 'Chemin invalide.'], 400);
         }
 

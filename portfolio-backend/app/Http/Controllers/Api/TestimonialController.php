@@ -29,7 +29,13 @@ class TestimonialController extends Controller
     public function update(Request $request, $id)
     {
         $testimonial = Testimonial::findOrFail($id);
-        $testimonial->update($request->all());
+        $validated = $request->validate([
+            'author' => 'sometimes|required|string|max:255',
+            'role' => 'nullable|string|max:255',
+            'content' => 'sometimes|required|string|max:5000',
+            'avatar' => 'nullable|string|max:500',
+        ]);
+        $testimonial->update($validated);
         return response()->json($testimonial);
     }
 

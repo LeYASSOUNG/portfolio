@@ -49,7 +49,7 @@ export class Company implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.apiService.getSettings().subscribe({
       next: (data) => this.settings.set(data),
-      error: () => {},
+      error: () => { },
     });
     this.apiService.getCompanyServices().subscribe({
       next: (data) => {
@@ -82,7 +82,7 @@ export class Company implements OnInit, OnDestroy {
           });
         }
       },
-      error: () => {},
+      error: () => { },
     });
     this.apiService.getTestimonials().subscribe({
       next: (data) => {
@@ -91,7 +91,7 @@ export class Company implements OnInit, OnDestroy {
           requestAnimationFrame(() => this.motion.refresh());
         }
       },
-      error: () => {},
+      error: () => { },
     });
   }
 

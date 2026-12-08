@@ -27,10 +27,13 @@ export class Blog implements OnInit {
   constructor(private apiService: ApiService) {}
 
   ngOnInit() {
-    this.apiService.getArticles().subscribe(data => {
-      // Afficher uniquement les articles publiés sur le site public
-      const published = data.filter((a: any) => a.is_published);
-      this.articles.set(published);
+    this.apiService.getArticles().subscribe({
+      next: (data) => {
+        // Afficher uniquement les articles publiés sur le site public
+        const published = data.filter((a: any) => a.is_published);
+        this.articles.set(published);
+      },
+      error: () => this.articles.set([])
     });
   }
 

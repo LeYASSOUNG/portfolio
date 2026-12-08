@@ -30,12 +30,12 @@
   ],
   "dataGroups": [
     {
-      "name": "formspree-api",
-      "urls": ["https://formspree.io/**"],
+      "name": "portfolio-api",
+      "urls": ["https://leyassoung-portfolio-api.onrender.com/api/**"],
       "cacheConfig": {
         "strategy": "freshness",
-        "maxSize": 10,
-        "maxAge": "1d",
+        "maxSize": 30,
+        "maxAge": "1h",
         "timeout": "5s"
       }
     }

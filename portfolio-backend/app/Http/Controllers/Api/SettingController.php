@@ -17,15 +17,27 @@ class SettingController extends Controller
     public function updateAll(Request $request)
     {
         $data = $request->all();
-        
-        foreach ($data as $key => $value) {
-            Setting::updateOrCreate(
-                ['key' => $key],
-                ['value' => is_array($value) ? json_encode($value) : $value]
-            );
+        if (!is_array($data)) {
+            return response()->json(['message' => 'Format invalide.'], 422);
         }
 
-        return response()->json(['message' => 'Paramètres mis à jour avec succès', 'settings' => $request->all()]);
+        $updated = [];
+        foreach ($data as $key => $value) {
+            if (!is_string($key) || $key === '' || strlen($key) > 100) {
+                continue;
+            }
+            $storedValue = is_array($value) ? json_encode($value) : (is_scalar($value) || is_null($value) ? (string) $value : null);
+            if ($storedValue === null) {
+                continue;
+            }
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $storedValue]
+            );
+            $updated[$key] = $value;
+        }
+
+        return response()->json(['message' => 'Paramètres mis à jour avec succès', 'settings' => $updated]);
     }
 
     public function exportBackup()

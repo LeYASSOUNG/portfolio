@@ -21,12 +21,13 @@ return [
 
     'allowed_origins' => [
         env('FRONTEND_URL', 'http://localhost:4200'),
+        'https://leyassoung-portfolio.vercel.app',
         'https://portfolio-diarra-dev.vercel.app',
     ],
 
     'allowed_origins_patterns' => [
-        // Autorise les preview deployments Vercel
-        '#^https://.*\.vercel\.app$#',
+        // Autorise uniquement les preview deployments Vercel de ce projet
+        '#^https://(leyassoung-portfolio|portfolio-diarra-dev)(-[a-z0-9-]+)?\.vercel\.app$#',
     ],
 
     'allowed_headers' => ['*'],

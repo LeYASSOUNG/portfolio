@@ -69,3 +69,5 @@ services:
         sync: false
       - key: MAIL_FROM_NAME
         value: Yassoungo Portfolio
+      - key: BREVO_API_KEY     # Clé API Brevo (recommandé sur Render Free Tier, commence par xkeysib-)
+        sync: false

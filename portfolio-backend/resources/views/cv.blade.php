@@ -110,8 +110,8 @@
         @foreach($experiences as $exp)
         <div class="item">
             <div>
-                <span class="item-title">{{ $exp->role }}</span>
-                <span class="item-date">{{ $exp->duration }}</span>
+                <span class="item-title">{{ $exp->title }}</span>
+                <span class="item-date">{{ $exp->start_date }}{{ $exp->start_date ? ' - ' . ($exp->end_date ?: 'Présent') : '' }}</span>
                 <div class="clear"></div>
             </div>
             <div class="item-subtitle">{{ $exp->company }}</div>

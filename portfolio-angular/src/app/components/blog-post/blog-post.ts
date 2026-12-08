@@ -18,6 +18,8 @@ import { marked } from 'marked';
 export class BlogPost implements OnInit {
   article = signal<any>(null);
   comments = signal<any[]>([]);
+  loading = signal(true);
+  notFound = signal(false);
   
   newComment = { author: '', content: '' };
   commentStatus = '';
@@ -31,26 +33,39 @@ export class BlogPost implements OnInit {
   ngOnInit() {
     const slug = this.route.snapshot.paramMap.get('slug');
     if (slug) {
-      this.apiService.getArticle(slug).subscribe(data => {
-        // Setup SEO
-        const contentStr = data.content || '';
-        const snippet = contentStr.length > 150 ? contentStr.substring(0, 150) + '...' : contentStr;
-        this.seo.setStandardMetaAndOpenGraph(
-          data.title + ' - Yassoungo Diarrassouba',
-          snippet,
-          data.image
-        );
+      this.apiService.getArticle(slug).subscribe({
+        next: (data) => {
+          // Setup SEO
+          const contentStr = data.content || '';
+          const snippet = contentStr.length > 150 ? contentStr.substring(0, 150) + '...' : contentStr;
+          this.seo.setStandardMetaAndOpenGraph(
+            data.title + ' - Yassoungo Diarrassouba',
+            snippet,
+            data.image
+          );
 
-        data.content = marked.parse(contentStr) as string;
-        this.article.set(data);
+          data.content = marked.parse(contentStr) as string;
+          this.article.set(data);
+          this.loading.set(false);
 
-        this.loadComments(data.id);
+          this.loadComments(data.id);
+        },
+        error: () => {
+          this.loading.set(false);
+          this.notFound.set(true);
+        }
       });
+    } else {
+      this.loading.set(false);
+      this.notFound.set(true);
     }
   }
 
   loadComments(articleId: number) {
-    this.apiService.getComments(articleId).subscribe(data => this.comments.set(data));
+    this.apiService.getComments(articleId).subscribe({
+      next: (data) => this.comments.set(data),
+      error: () => this.comments.set([])
+    });
   }
 
   submitComment(event: Event) {

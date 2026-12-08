@@ -10,19 +10,25 @@ use Illuminate\Support\Str;
 
 class ArticleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return response()->json(Article::orderBy('created_at', 'desc')->get());
+        $query = Article::orderBy('created_at', 'desc');
+        if (!$request->user('sanctum')?->tokenCan('admin')) {
+            $query->where('is_published', true);
+        }
+        return response()->json($query->get());
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'content' => 'required|string'
+            'content' => 'required|string',
+            'image' => 'nullable|string|max:500',
+            'is_published' => 'sometimes|boolean',
         ]);
 
-        $article = new Article($request->only(['title', 'content', 'image', 'is_published']));
+        $article = new Article($validated);
         $article->slug = Str::slug($request->title) . '-' . uniqid();
         $article->save();
 
@@ -33,20 +39,28 @@ class ArticleController extends Controller
         return response()->json($article, 201);
     }
 
-    public function show(string|int $idOrSlug)
+    public function show(Request $request, string|int $idOrSlug)
     {
-        $article = Article::where('id', $idOrSlug)->orWhere('slug', $idOrSlug)->firstOrFail();
+        $query = Article::where(function ($q) use ($idOrSlug) {
+            $q->where('id', $idOrSlug)->orWhere('slug', $idOrSlug);
+        });
+        if (!$request->user('sanctum')?->tokenCan('admin')) {
+            $query->where('is_published', true);
+        }
+        $article = $query->firstOrFail();
         return response()->json($article);
     }
 
     public function update(Request $request, Article $article)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'content' => 'required|string'
+            'content' => 'required|string',
+            'image' => 'nullable|string|max:500',
+            'is_published' => 'sometimes|boolean',
         ]);
 
-        $article->fill($request->only(['title', 'content', 'image', 'is_published']));
+        $article->fill($validated);
         if ($article->isDirty('title')) {
             $article->slug = Str::slug($request->title) . '-' . uniqid();
         }

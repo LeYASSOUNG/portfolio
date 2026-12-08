@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 
@@ -26,16 +27,17 @@ class CommentController extends Controller
     }
 
     // Public: post a comment
-    public function store(Request $request)
+    public function store(Request $request, int $id)
     {
+        $article = Article::findOrFail($id);
+
         $validated = $request->validate([
-            'article_id' => 'required|exists:articles,id',
             'author' => 'required|string|max:100',
             'content' => 'required|string|max:2000'
         ]);
 
         $comment = Comment::create([
-            'article_id' => $validated['article_id'],
+            'article_id' => $article->id,
             'author' => $validated['author'],
             'content' => $validated['content'],
             'status' => 'pending' // pending by default
