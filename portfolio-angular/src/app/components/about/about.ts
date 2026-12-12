@@ -18,6 +18,7 @@ import { CommonModule } from '@angular/common';
 export class About implements OnInit {
   githubStats = signal<any>(null);
   experiences = signal<any[]>([]);
+  certificates = signal<any[]>([]);
   apiUrl = environment.apiUrl;
 
   constructor(
@@ -36,6 +37,13 @@ export class About implements OnInit {
     this.apiService.getExperiences().subscribe({
       next: (data) => {
         this.experiences.set(data);
+      },
+      error: () => {},
+    });
+
+    this.apiService.getCertificates().subscribe({
+      next: (data) => {
+        this.certificates.set(data);
       },
       error: () => {},
     });

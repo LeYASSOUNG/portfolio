@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -94,6 +95,45 @@ class MediaController extends Controller
         }
         $filename = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '_' . time() . '.' . $extension;
 
+        // Si Cloudinary est configuré, upload persistant (évite la perte de fichiers au redémarrage de Render)
+        $cloudName = config('services.cloudinary.cloud_name');
+        $apiKey = config('services.cloudinary.api_key');
+        $apiSecret = config('services.cloudinary.api_secret');
+
+        if (!empty($cloudName) && !empty($apiKey) && !empty($apiSecret)) {
+            $timestamp = time();
+            $cloudFolder = 'portfolio/' . trim($folder, '/');
+            $publicId = pathinfo($filename, PATHINFO_FILENAME);
+            $paramsToSign = "folder={$cloudFolder}&public_id={$publicId}&timestamp={$timestamp}";
+            $signature = sha1($paramsToSign . $apiSecret);
+
+            $response = Http::timeout(30)
+                ->attach('file', file_get_contents($file->getRealPath()), $filename)
+                ->post("https://api.cloudinary.com/v1_1/{$cloudName}/auto/upload", [
+                    'api_key' => $apiKey,
+                    'timestamp' => $timestamp,
+                    'folder' => $cloudFolder,
+                    'public_id' => $publicId,
+                    'signature' => $signature,
+                ]);
+
+            if (!$response->successful()) {
+                return response()->json([
+                    'message' => 'Erreur Cloudinary (' . $response->status() . '): ' . ($response->json('error.message') ?? $response->body()),
+                ], 500);
+            }
+
+            $data = $response->json();
+            return response()->json([
+                'name' => $filename,
+                'path' => $data['public_id'] ?? ($cloudFolder . '/' . $publicId),
+                'type' => 'file',
+                'url' => $data['secure_url'] ?? $data['url'],
+                'size' => $data['bytes'] ?? $file->getSize(),
+                'storage' => 'cloudinary',
+            ], 201);
+        }
+
         $path = $file->storeAs($folder, $filename, 'public');
 
         return response()->json([
@@ -102,6 +142,7 @@ class MediaController extends Controller
             'type' => 'file',
             'url'  => asset('storage/' . $path),
             'size' => Storage::disk('public')->size($path),
+            'storage' => 'local',
         ], 201);
     }
 

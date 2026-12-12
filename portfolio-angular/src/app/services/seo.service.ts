@@ -52,7 +52,8 @@ export class SeoService {
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:image', content: absoluteImage },
-      { property: 'og:type', content: 'website' }
+      { property: 'og:type', content: 'website' },
+      { property: 'og:locale', content: 'fr_FR' }
     ]);
   }
 }

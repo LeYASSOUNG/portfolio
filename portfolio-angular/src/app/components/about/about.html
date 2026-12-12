@@ -201,5 +201,46 @@
         }
       </div>
     </div>
+
+    <!-- Certifications (affiché uniquement s'il y en a au moins un) -->
+    @if (certificates().length > 0) {
+      <div class="timeline-section" appReveal>
+        <h3 class="timeline-section-title">
+          <i class="fas fa-certificate" aria-hidden="true"></i>
+          {{ translation.translate('cv.certs_title') }}
+        </h3>
+        <div class="timeline" role="list">
+          @for (cert of certificates(); track cert.id) {
+            <div class="timeline-item" role="listitem">
+              <div class="timeline-marker" aria-hidden="true">
+                <div class="marker-dot"></div>
+                <div class="marker-line"></div>
+              </div>
+              <div class="timeline-content glass-card magnetic">
+                <div class="timeline-header">
+                  <h4>{{ cert.title }}</h4>
+                  @if (cert.issued_at) {
+                    <span class="timeline-date">
+                      <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                      {{ cert.issued_at | date:'MMM yyyy' }}
+                    </span>
+                  }
+                </div>
+                <p class="timeline-org"><i class="fas fa-award" aria-hidden="true"></i> {{ cert.issuer }}</p>
+                @if (cert.description) {
+                  <p class="timeline-desc">{{ cert.description }}</p>
+                }
+                @if (cert.credential_url) {
+                  <a [href]="cert.credential_url" target="_blank" rel="noopener noreferrer" class="btn-outline mt-15">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                    {{ translation.translate('cv.certs_verify') }}
+                  </a>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
   </div>
 </section>
