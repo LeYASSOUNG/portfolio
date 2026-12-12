@@ -26,6 +26,11 @@ return [
         'key' => env('BREVO_API_KEY'),
     ],
 
+    'contact' => [
+        // Adresse qui reçoit les notifications du formulaire de contact
+        'notify_email' => env('CONTACT_NOTIFY_EMAIL', 'diarrassoubayassoungo33@gmail.com'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

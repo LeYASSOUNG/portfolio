@@ -6,10 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Message;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Mailable;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use App\Mail\ContactMessageReceived;
+use App\Services\MailSender;
 
 class MessageController extends Controller
 {
@@ -37,7 +36,7 @@ class MessageController extends Controller
         
         try {
             // L'adresse vers laquelle envoyer la notification (la vôtre)
-            $this->sendEmail('diarrassoubayassoungo33@gmail.com', new ContactMessageReceived($message));
+            $this->sendEmail(config('services.contact.notify_email'), new ContactMessageReceived($message));
         } catch (\Exception $e) {
             Log::error('Contact email failed: ' . $e->getMessage());
         }
@@ -95,41 +94,11 @@ class MessageController extends Controller
     }
 
     /**
-     * Send an email via Brevo HTTPS API when BREVO_API_KEY is set (avoids SMTP port blocks on free hosts),
-     * falling back to Laravel's default mailer otherwise.
+     * Envoie un e-mail via le service partagé (API HTTPS Brevo si BREVO_API_KEY est défini,
+     * sinon le mailer Laravel par défaut).
      */
     private function sendEmail(string $to, Mailable $mailable): void
     {
-        $brevoKey = config('services.brevo.key');
-
-        if (!empty($brevoKey)) {
-            $fromAddress = config('mail.from.address');
-            if (empty($fromAddress) || $fromAddress === 'hello@example.com') {
-                throw new \RuntimeException('MAIL_FROM_ADDRESS doit être configuré avec votre adresse email vérifiée sur Brevo.');
-            }
-
-            $response = Http::withHeaders([
-                'api-key' => $brevoKey,
-                'accept' => 'application/json',
-            ])->timeout(15)->post('https://api.brevo.com/v3/smtp/email', [
-                'sender' => [
-                    'name' => config('mail.from.name', 'Portfolio'),
-                    'email' => $fromAddress,
-                ],
-                'to' => [
-                    ['email' => $to],
-                ],
-                'subject' => $mailable->envelope()->subject ?? config('app.name', 'Portfolio'),
-                'htmlContent' => $mailable->render(),
-            ]);
-
-            if (!$response->successful()) {
-                throw new \RuntimeException('Brevo API error (' . $response->status() . '): ' . $response->body());
-            }
-
-            return;
-        }
-
-        Mail::to($to)->send($mailable);
+        app(MailSender::class)->send($to, $mailable);
     }
 }

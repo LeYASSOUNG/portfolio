@@ -19,7 +19,8 @@ class TestimonialController extends Controller
             'author' => 'required|string',
             'role' => 'nullable|string',
             'content' => 'required|string',
-            'avatar' => 'nullable|string'
+            'avatar' => 'nullable|string',
+            'rating' => 'nullable|integer|min:1|max:5',
         ]);
 
         $testimonial = Testimonial::create($validated);
@@ -34,6 +35,7 @@ class TestimonialController extends Controller
             'role' => 'nullable|string|max:255',
             'content' => 'sometimes|required|string|max:5000',
             'avatar' => 'nullable|string|max:500',
+            'rating' => 'nullable|integer|min:1|max:5',
         ]);
         $testimonial->update($validated);
         return response()->json($testimonial);

@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class Testimonial extends Model
 {
-    protected $fillable = ['author', 'role', 'content', 'avatar'];
+    protected $fillable = ['author', 'role', 'content', 'avatar', 'rating'];
 }

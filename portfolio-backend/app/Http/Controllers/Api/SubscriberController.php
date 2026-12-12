@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\BroadcastNewsletter;
 use App\Models\Subscriber;
+use App\Services\MailSender;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class SubscriberController extends Controller
 {
@@ -36,18 +39,40 @@ class SubscriberController extends Controller
 
     public function sendNewsletter(Request $request)
     {
-        $request->validate([
-            'subject' => 'required|string',
-            'body' => 'required|string'
+        $validated = $request->validate([
+            'subject' => 'required|string|max:255',
+            'body' => 'required|string|max:20000'
         ]);
 
+        $sender = app(MailSender::class);
         $subscribers = Subscriber::where('status', 'active')->get();
+        $sent = 0;
+        $failed = 0;
+        $lastError = null;
 
-        // Pour la démonstration, on simule l'envoi. Dans la vraie vie, on utiliserait Mail::to($subscriber->email)->queue(...)
         foreach ($subscribers as $subscriber) {
-            // \Illuminate\Support\Facades\Mail::to($subscriber->email)->send(new \App\Mail\NewsletterMail($request->subject, $request->body));
+            try {
+                $sender->send($subscriber->email, new BroadcastNewsletter($validated['subject'], $validated['body']));
+                $sent++;
+            } catch (\Throwable $e) {
+                $failed++;
+                $lastError = $e->getMessage();
+                Log::error('Newsletter broadcast failed for a subscriber: ' . $e->getMessage());
+            }
         }
 
-        return response()->json(['message' => 'Newsletter envoyée à ' . $subscribers->count() . ' abonnés']);
+        if ($sent === 0 && $failed > 0) {
+            return response()->json([
+                'message' => 'Aucun e-mail envoyé. ' . $lastError,
+                'sent' => 0,
+                'failed' => $failed,
+            ], 500);
+        }
+
+        return response()->json([
+            'message' => 'Newsletter envoyée à ' . $sent . ' abonné(s)' . ($failed ? ' (' . $failed . ' échec(s))' : ''),
+            'sent' => $sent,
+            'failed' => $failed,
+        ]);
     }
 }

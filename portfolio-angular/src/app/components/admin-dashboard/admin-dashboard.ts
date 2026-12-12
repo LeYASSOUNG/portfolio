@@ -904,13 +904,13 @@ export class AdminDashboard implements OnInit {
     }
     this.isSendingNewsletter.set(true);
     this.apiService.sendNewsletter(this.newsletterForm).subscribe({
-      next: () => {
-        this.showToast(`Newsletter envoyée à ${this.subscribers().length} abonnés !`, 'success');
+      next: (res) => {
+        this.showToast(res?.message || 'Newsletter envoyée !', 'success');
         this.newsletterForm = { subject: '', body: '' };
         this.isSendingNewsletter.set(false);
       },
-      error: () => {
-        this.showToast('Erreur lors de l\'envoi de la newsletter', 'error');
+      error: (err) => {
+        this.showToast(err?.error?.message || 'Erreur lors de l\'envoi de la newsletter', 'error');
         this.isSendingNewsletter.set(false);
       }
     });

@@ -38,7 +38,7 @@ class AuthController extends Controller
         $request->validate([
             'current_password' => 'required',
             'email' => 'required|email|unique:users,email,' . $request->user()->id,
-            'new_password' => 'nullable|min:6',
+            'new_password' => 'nullable|min:12',
         ]);
 
         $user = $request->user();
