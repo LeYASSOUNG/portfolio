@@ -48,4 +48,8 @@ export class About implements OnInit {
       error: () => {},
     });
   }
+
+  isPdf(url?: string | null): boolean {
+    return /\.pdf(\?.*)?$/i.test((url || '').trim());
+  }
 }

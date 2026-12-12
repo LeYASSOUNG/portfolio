@@ -837,7 +837,13 @@
                 <button class="btn-delete-card" (click)="deleteCertificate(c.id)" title="Supprimer" aria-label="Supprimer le certificat"><i class="fas fa-times"></i></button>
                 <button class="btn-edit-card" (click)="editCertificate(c)" title="Modifier" aria-label="Modifier le certificat"><i class="fas fa-pen"></i></button>
                 @if (c.image) {
-                  <img [src]="c.image" [alt]="c.title" [title]="c.title" class="testimonial-avatar">
+                  @if (c.image.toLowerCase().includes('.pdf')) {
+                    <a [href]="c.image" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                      <i class="fas fa-file-pdf" aria-hidden="true"></i> Ouvrir le PDF
+                    </a>
+                  } @else {
+                    <img [src]="c.image" [alt]="c.title" [title]="c.title" class="testimonial-avatar">
+                  }
                 }
                 <h4 class="project-card-title">{{ c.title }}</h4>
                 <p class="exp-card-header">{{ c.issuer }}{{ c.issued_at ? ' · ' + (c.issued_at | date:'MM/yyyy') : '' }}</p>

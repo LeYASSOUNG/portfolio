@@ -58,6 +58,10 @@ export class Cv implements OnInit {
     });
   }
 
+  isPdf(url?: string | null): boolean {
+    return /\.pdf(\?.*)?$/i.test((url || '').trim());
+  }
+
   private initSkillObserver() {
     if (typeof window === 'undefined') return;
     const skillObserver = new IntersectionObserver(
