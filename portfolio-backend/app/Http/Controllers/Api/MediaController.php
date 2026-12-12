@@ -22,6 +22,66 @@ class MediaController extends Controller
             $folder = 'uploads';
         }
 
+        if ($cloud = $this->cloudinaryConfig()) {
+            $cloudFolder = 'portfolio/' . trim($folder, '/');
+            $media = [];
+
+            // Sous-dossiers Cloudinary
+            $foldersRes = Http::withBasicAuth($cloud['api_key'], $cloud['api_secret'])
+                ->timeout(15)
+                ->get("https://api.cloudinary.com/v1_1/{$cloud['cloud_name']}/folders/{$cloudFolder}");
+
+            if ($foldersRes->successful()) {
+                foreach ($foldersRes->json('folders', []) as $sub) {
+                    $subPath = preg_replace('#^portfolio/#', '', (string) ($sub['path'] ?? ''));
+                    if ($subPath) {
+                        $media[] = [
+                            'name' => $sub['name'] ?? basename($subPath),
+                            'path' => $subPath,
+                            'type' => 'folder',
+                            'url' => null,
+                            'size' => 0,
+                            'modified' => time(),
+                        ];
+                    }
+                }
+            }
+
+            // Fichiers Cloudinary (images, vidéos, PDF)
+            $res = Http::withBasicAuth($cloud['api_key'], $cloud['api_secret'])
+                ->timeout(15)
+                ->post("https://api.cloudinary.com/v1_1/{$cloud['cloud_name']}/resources/search", [
+                    'expression' => 'folder="' . $cloudFolder . '"',
+                    'max_results' => 100,
+                    'sort_by' => [['created_at' => 'desc']],
+                ]);
+
+            if (!$res->successful()) {
+                return response()->json([
+                    'message' => 'Erreur Cloudinary (' . $res->status() . '): ' . ($res->json('error.message') ?? $res->body()),
+                ], 500);
+            }
+
+            foreach ($res->json('resources', []) as $item) {
+                $format = $item['format'] ?? '';
+                $baseName = $item['filename'] ?? basename((string) ($item['public_id'] ?? 'file'));
+                $name = ($format && !str_ends_with(strtolower($baseName), '.' . strtolower($format)))
+                    ? $baseName . '.' . $format
+                    : $baseName;
+
+                $media[] = [
+                    'name' => $name,
+                    'path' => $item['public_id'] ?? '',
+                    'type' => 'file',
+                    'url' => $item['secure_url'] ?? ($item['url'] ?? ''),
+                    'size' => (int) ($item['bytes'] ?? 0),
+                    'modified' => isset($item['created_at']) ? strtotime($item['created_at']) : time(),
+                ];
+            }
+
+            return response()->json($media);
+        }
+
         $directories = Storage::disk('public')->directories($folder);
         $files = Storage::disk('public')->files($folder);
 
@@ -153,6 +213,26 @@ class MediaController extends Controller
     {
         $path = trim((string) $request->query('path', ''), '/');
         $path = str_replace('..', '', $path);
+
+        if ($cloud = $this->cloudinaryConfig()) {
+            if ($path && str_starts_with($path, 'portfolio/')) {
+                foreach (['image', 'video', 'raw'] as $resourceType) {
+                    $timestamp = time();
+                    $signature = sha1("public_id={$path}&timestamp={$timestamp}" . $cloud['api_secret']);
+                    $res = Http::timeout(15)->asForm()->post("https://api.cloudinary.com/v1_1/{$cloud['cloud_name']}/{$resourceType}/destroy", [
+                        'public_id' => $path,
+                        'api_key' => $cloud['api_key'],
+                        'timestamp' => $timestamp,
+                        'signature' => $signature,
+                    ]);
+                    if ($res->successful() && $res->json('result') === 'ok') {
+                        return response()->json(['message' => 'Supprimé avec succès.']);
+                    }
+                }
+                return response()->json(['message' => 'Fichier introuvable sur Cloudinary.'], 404);
+            }
+        }
+
         if (!$path || $path === 'uploads' || !str_starts_with($path, 'uploads/')) {
              return response()->json(['message' => 'Chemin invalide.'], 400);
         }
@@ -171,5 +251,22 @@ class MediaController extends Controller
         Storage::disk('public')->deleteDirectory($path);
 
         return response()->json(['message' => 'Supprimé avec succès.']);
+    }
+
+    private function cloudinaryConfig(): ?array
+    {
+        $cloudName = config('services.cloudinary.cloud_name');
+        $apiKey = config('services.cloudinary.api_key');
+        $apiSecret = config('services.cloudinary.api_secret');
+
+        if (empty($cloudName) || empty($apiKey) || empty($apiSecret)) {
+            return null;
+        }
+
+        return [
+            'cloud_name' => $cloudName,
+            'api_key' => $apiKey,
+            'api_secret' => $apiSecret,
+        ];
     }
 }
