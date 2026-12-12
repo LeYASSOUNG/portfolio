@@ -266,28 +266,30 @@
                     }
                   </div>
                   <p class="cv-timeline-org"><i class="fas fa-award"></i> {{ cert.issuer }}</p>
-                  @if (cert.image) {
-                    @if (isPdf(cert.image)) {
-                      <a [href]="cert.image" target="_blank" rel="noopener noreferrer" class="cert-pdf-card">
-                        <i class="fas fa-file-pdf" aria-hidden="true"></i>
-                        <span>Voir le certificat (PDF)</span>
-                        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
-                      </a>
-                    } @else {
-                      <a [href]="cert.image" target="_blank" rel="noopener noreferrer" class="cert-image-wrap">
-                        <img [src]="cert.image" [alt]="cert.title" title="{{ cert.title }}" class="cert-image" loading="lazy">
-                      </a>
-                    }
-                  }
                   @if (cert.description) {
                     <p class="cv-timeline-desc pre-line">{{ cert.description }}</p>
                   }
-                  @if (cert.credential_url) {
-                    <p class="cv-timeline-desc">
-                      <a [href]="cert.credential_url" target="_blank" rel="noopener noreferrer">
-                        <i class="fas fa-external-link-alt"></i> {{ translation.translate('cv.certs_verify') }}
-                      </a>
-                    </p>
+                  @if (cert.image || cert.credential_url) {
+                    <div class="cert-actions">
+                      @if (cert.image) {
+                        @if (isPdf(cert.image)) {
+                          <a [href]="cert.image" target="_blank" rel="noopener noreferrer" class="cert-pdf-card">
+                            <i class="fas fa-file-pdf" aria-hidden="true"></i>
+                            <span>Voir le certificat (PDF)</span>
+                            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                          </a>
+                        } @else {
+                          <a [href]="cert.image" target="_blank" rel="noopener noreferrer" class="cert-image-wrap">
+                            <img [src]="cert.image" [alt]="cert.title" title="{{ cert.title }}" class="cert-image" loading="lazy">
+                          </a>
+                        }
+                      }
+                      @if (cert.credential_url) {
+                        <a [href]="cert.credential_url" target="_blank" rel="noopener noreferrer" class="cv-cert-verify-link">
+                          <i class="fas fa-external-link-alt"></i> {{ translation.translate('cv.certs_verify') }}
+                        </a>
+                      }
+                    </div>
                   }
                 </div>
               </div>

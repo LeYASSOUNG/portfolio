@@ -979,23 +979,44 @@ html:not(.dark) .cv-sidebar {
   display: block;
 }
 
+.cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 .cert-pdf-card {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
   padding: 8px 14px;
   border-radius: 10px;
   border: 1px solid rgba(248, 113, 113, 0.35);
-  background: rgba(239, 68, 68, 0.1);
+  background: rgba(239, 68, 68, 0.12);
   color: #fca5a5;
   text-decoration: none;
   font-size: 0.88rem;
   font-weight: 500;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
 .cert-pdf-card:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.55);
   transform: translateY(-1px);
+}
+
+.cv-cert-verify-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #93c5fd;
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.cv-cert-verify-link:hover {
+  text-decoration: underline;
 }
