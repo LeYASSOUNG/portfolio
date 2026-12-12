@@ -266,6 +266,11 @@
                     }
                   </div>
                   <p class="cv-timeline-org"><i class="fas fa-award"></i> {{ cert.issuer }}</p>
+                  @if (cert.image) {
+                    <div class="cert-image-wrap">
+                      <img [src]="cert.image" [alt]="cert.title" title="{{ cert.title }}" class="cert-image" loading="lazy">
+                    </div>
+                  }
                   @if (cert.description) {
                     <p class="cv-timeline-desc pre-line">{{ cert.description }}</p>
                   }

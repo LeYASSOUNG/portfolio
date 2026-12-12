@@ -956,3 +956,21 @@ html:not(.dark) .cv-sidebar {
   background: rgba(249, 115, 22, 0.15);
   color: #f97316;
 }
+
+/* ---- Certifications image ---- */
+.cert-image-wrap {
+  margin-top: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.4);
+  max-width: 280px;
+}
+
+.cert-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 200px;
+  object-fit: cover;
+}
