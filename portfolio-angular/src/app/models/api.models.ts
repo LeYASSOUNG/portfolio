@@ -91,6 +91,16 @@ export interface GuestbookEntry {
   created_at?: string;
 }
 
+export interface Certificate {
+  id: number;
+  title: string;
+  issuer: string;
+  issued_at?: string | null;
+  image?: string | null;
+  credential_url?: string | null;
+  description?: string | null;
+}
+
 export interface Testimonial {
   id: number;
   author: string;

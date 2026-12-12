@@ -47,6 +47,7 @@ class SettingController extends Controller
             'projects' => \App\Models\Project::all(),
             'skills' => \App\Models\Skill::all(),
             'experiences' => \App\Models\Experience::all(),
+            'certificates' => \App\Models\Certificate::all(),
             'articles' => \App\Models\Article::all(),
             'messages' => \App\Models\Message::all(),
             'company_services' => \App\Models\CompanyService::all(),

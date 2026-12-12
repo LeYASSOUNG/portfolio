@@ -24,7 +24,7 @@ export class Blog implements OnInit {
     return Math.ceil(this.articles().length / this.itemsPerPage);
   });
 
-  constructor(private apiService: ApiService) {}
+  constructor(private apiService: ApiService) { }
 
   ngOnInit() {
     this.apiService.getArticles().subscribe({

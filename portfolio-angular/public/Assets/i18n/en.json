@@ -190,6 +190,8 @@
     "bac": "High School Diploma (Science)",
     "bac_desc": "Life and Earth Sciences — With Honors.",
     "exp_title": "Projects & Experience",
+    "certs_title": "Certifications",
+    "certs_verify": "Verify certificate",
     "p1_title": "QuickLodge — Hotel Platform",
     "p1_item1": "Full stack architecture with Angular 21 & Spring Boot",
     "p1_item2": "Integrated Wave and Orange Money payments",

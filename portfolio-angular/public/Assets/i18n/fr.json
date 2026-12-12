@@ -190,6 +190,8 @@
     "bac": "Baccalauréat Série D",
     "bac_desc": "Sciences de la vie et de la Terre — Mention Bien.",
     "exp_title": "Projets & Expériences",
+    "certs_title": "Certifications",
+    "certs_verify": "Vérifier le certificat",
     "p1_title": "QuickLodge — Plateforme Hôtelière",
     "p1_item1": "Architecture full stack avec Angular 21 & Spring Boot",
     "p1_item2": "Paiements Wave et Orange Money intégrés",

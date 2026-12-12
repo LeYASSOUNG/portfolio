@@ -120,6 +120,25 @@
         @endforeach
     </div>
 
+    @if(!empty($certificates) && count($certificates) > 0)
+    <div class="section">
+        <h2>Certifications</h2>
+        @foreach($certificates as $cert)
+        <div class="item">
+            <div>
+                <span class="item-title">{{ $cert->title }}</span>
+                <span class="item-date">{{ $cert->issued_at ? $cert->issued_at->format('m/Y') : '' }}</span>
+                <div class="clear"></div>
+            </div>
+            <div class="item-subtitle">{{ $cert->issuer }}</div>
+            @if($cert->description)
+            <div class="item-desc">{{ $cert->description }}</div>
+            @endif
+        </div>
+        @endforeach
+    </div>
+    @endif
+
     <div class="section">
         <h2>Compétences Techniques</h2>
         <div class="skills-container">

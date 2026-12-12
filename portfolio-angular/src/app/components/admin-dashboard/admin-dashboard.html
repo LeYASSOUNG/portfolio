@@ -122,6 +122,10 @@
       <i class="fas fa-envelope-open-text" aria-hidden="true"></i> Newsletter
     </button>
 
+    <button class="sidebar-nav-item" [class.active]="activeTab() === 'certificates'" (click)="setTab('certificates')" title="Certificats">
+      <i class="fas fa-certificate" aria-hidden="true"></i> Certificats
+    </button>
+
     <button class="sidebar-nav-item" [class.active]="activeTab() === 'testimonials'" (click)="setTab('testimonials')" title="Témoignages">
       <i class="fas fa-star" aria-hidden="true"></i> Témoignages
     </button>
@@ -193,6 +197,7 @@
           @else if (activeTab() === 'analytics') { Trafic & Stats }
           @else if (activeTab() === 'newsletter') { Newsletter }
           @else if (activeTab() === 'testimonials') { Témoignages }
+          @else if (activeTab() === 'certificates') { Certificats }
           @else if (activeTab() === 'comments') { Commentaires }
           @else if (activeTab() === 'media') { Gestionnaire de Médias }
           @else { Sécurité }
@@ -793,6 +798,56 @@
             }
           </div>
         </div>
+      }
+
+      <!-- ── CERTIFICATES TAB ── -->
+      @if (activeTab() === 'certificates') {
+        <div class="project-form-card">
+          <h4 class="project-form-title">
+            <i class="fas fa-certificate" aria-hidden="true"></i>
+            @if (editingCertificateId) { Modifier le certificat } @else { Ajouter un certificat }
+          </h4>
+          <div class="project-form-grid">
+            <input type="text" [(ngModel)]="newCertificate.title" placeholder="Titre du certificat *" class="form-input" title="Titre">
+            <input type="text" [(ngModel)]="newCertificate.issuer" placeholder="Organisme émetteur * (ex. Google, Coursera)" class="form-input" title="Organisme">
+            <input type="date" [(ngModel)]="newCertificate.issued_at" class="form-input" title="Date d'obtention">
+            <input type="url" [(ngModel)]="newCertificate.credential_url" placeholder="Lien de vérification (optionnel)" class="form-input" title="Lien de vérification">
+            <div class="form-input-group span-2">
+              <input type="text" [(ngModel)]="newCertificate.image" placeholder="Image / badge du certificat (URL, optionnel)" class="form-input" title="Image">
+              <button class="btn-secondary" (click)="openMediaSelector('certificate')" title="Choisir une image">
+                <i class="fas fa-folder-open"></i> Parcourir
+              </button>
+            </div>
+            <textarea [(ngModel)]="newCertificate.description" placeholder="Description (optionnel)" class="form-input span-2" rows="3" title="Description"></textarea>
+          </div>
+          @if (editingCertificateId) {
+            <button (click)="saveCertificate()" class="btn-add"><i class="fas fa-save"></i> Mettre à jour</button>
+            <button (click)="resetCertificateForm()" class="btn-secondary ml-10">Annuler</button>
+          } @else {
+            <button (click)="saveCertificate()" class="btn-add"><i class="fas fa-plus"></i> Ajouter</button>
+          }
+        </div>
+
+        @if (certificates().length === 0) {
+          <div class="empty-state"><i class="fas fa-certificate" aria-hidden="true"></i><p>Aucun certificat.</p></div>
+        } @else {
+          <div class="project-cards-grid">
+            @for (c of certificates(); track c.id) {
+              <div class="project-card">
+                <button class="btn-delete-card" (click)="deleteCertificate(c.id)" title="Supprimer" aria-label="Supprimer le certificat"><i class="fas fa-times"></i></button>
+                <button class="btn-edit-card" (click)="editCertificate(c)" title="Modifier" aria-label="Modifier le certificat"><i class="fas fa-pen"></i></button>
+                @if (c.image) {
+                  <img [src]="c.image" [alt]="c.title" [title]="c.title" class="testimonial-avatar">
+                }
+                <h4 class="project-card-title">{{ c.title }}</h4>
+                <p class="exp-card-header">{{ c.issuer }}{{ c.issued_at ? ' · ' + (c.issued_at | date:'MM/yyyy') : '' }}</p>
+                @if (c.description) {
+                  <p class="project-card-desc">{{ c.description }}</p>
+                }
+              </div>
+            }
+          </div>
+        }
       }
 
       <!-- ── TESTIMONIALS TAB ── -->

@@ -14,7 +14,7 @@ import { marked } from 'marked';
   styleUrl: './admin-dashboard.css'
 })
 export class AdminDashboard implements OnInit {
-  activeTab = signal<'dashboard' | 'messages' | 'projects' | 'skills' | 'experiences' | 'blog' | 'security' | 'settings' | 'company' | 'minigame' | 'analytics' | 'newsletter' | 'testimonials' | 'comments' | 'media' | 'seo'>('dashboard');
+  activeTab = signal<'dashboard' | 'messages' | 'projects' | 'skills' | 'experiences' | 'blog' | 'security' | 'settings' | 'company' | 'minigame' | 'analytics' | 'newsletter' | 'testimonials' | 'comments' | 'media' | 'seo' | 'certificates'>('dashboard');
   
   stats = signal<any>(null);
   articles = signal<any[]>([]);
@@ -28,6 +28,7 @@ export class AdminDashboard implements OnInit {
   analyticsData = signal<any>(null);
   subscribers = signal<any[]>([]);
   testimonials = signal<any[]>([]);
+  certificates = signal<any[]>([]);
   comments = signal<any[]>([]);
   mediaFiles = signal<any[]>([]);
   isUploadingMedia = signal(false);
@@ -40,7 +41,7 @@ export class AdminDashboard implements OnInit {
   
   // Media Selector Modal
   showMediaModal = signal(false);
-  mediaSelectionTarget = signal<'project' | 'article' | null>(null);
+  mediaSelectionTarget = signal<'project' | 'article' | 'certificate' | null>(null);
 
   // Recherche
   searchQuery = signal('');
@@ -163,6 +164,10 @@ export class AdminDashboard implements OnInit {
   serviceTagsString = '';
 
   // Formulaire témoignages
+  newCertificate = { title: '', issuer: '', issued_at: '', image: '', credential_url: '', description: '' };
+  editingCertificateId: number | null = null;
+
+  // Formulaire témoignages
   newTestimonial = { author: '', role: '', content: '', avatar: '', rating: 5 };
   editingTestimonialId: number | null = null;
 
@@ -185,7 +190,7 @@ export class AdminDashboard implements OnInit {
     this.loadComments();
   }
 
-  setTab(tab: 'dashboard' | 'messages' | 'projects' | 'skills' | 'experiences' | 'blog' | 'security' | 'settings' | 'company' | 'minigame' | 'analytics' | 'newsletter' | 'testimonials' | 'comments' | 'media' | 'seo') {
+  setTab(tab: 'dashboard' | 'messages' | 'projects' | 'skills' | 'experiences' | 'blog' | 'security' | 'settings' | 'company' | 'minigame' | 'analytics' | 'newsletter' | 'testimonials' | 'comments' | 'media' | 'seo' | 'certificates') {
     this.activeTab.set(tab);
     this.searchQuery.set('');
 
@@ -201,6 +206,7 @@ export class AdminDashboard implements OnInit {
       case 'projects': this.loadProjects(); break;
       case 'skills': this.loadSkills(); break;
       case 'experiences': this.loadExperiences(); break;
+      case 'certificates': this.loadCertificates(); break;
       case 'company': this.loadCompanyServices(); break;
       case 'settings': this.loadSettings(); break;
       case 'minigame': this.loadScores(); break;
@@ -225,6 +231,7 @@ export class AdminDashboard implements OnInit {
   loadProjects() { this.apiService.getProjects().subscribe(data => this.projects.set(data)); }
   loadSkills() { this.apiService.getSkills().subscribe(data => this.skills.set(data)); }
   loadExperiences() { this.apiService.getExperiences().subscribe(data => this.experiences.set(data)); }
+  loadCertificates() { this.apiService.getCertificates().subscribe(data => this.certificates.set(data)); }
   loadSettings() { this.apiService.getSettings().subscribe(data => this.settings.set(data)); }
   loadCompanyServices() { this.apiService.getCompanyServices().subscribe(data => this.companyServices.set(data)); }
   loadScores() { this.apiService.getScores().subscribe(data => this.leaderboard.set(data)); }
@@ -618,6 +625,59 @@ export class AdminDashboard implements OnInit {
     }
   }
 
+  // ---- CERTIFICATES ----
+  saveCertificate() {
+    if (!this.newCertificate.title || !this.newCertificate.issuer) {
+      this.showToast('Le titre et l\'organisme sont requis', 'error');
+      return;
+    }
+    const payload: any = { ...this.newCertificate };
+    for (const key of ['issued_at', 'image', 'credential_url', 'description']) {
+      if (!payload[key]) payload[key] = null;
+    }
+    const request$ = this.editingCertificateId
+      ? this.apiService.updateCertificate(this.editingCertificateId, payload)
+      : this.apiService.addCertificate(payload);
+    request$.subscribe({
+      next: () => {
+        this.showToast(this.editingCertificateId ? 'Certificat mis à jour' : 'Certificat ajouté', 'success');
+        this.loadCertificates();
+        this.resetCertificateForm();
+      },
+      error: (err) => this.showToast(err?.error?.message || 'Erreur lors de l\'enregistrement du certificat', 'error')
+    });
+  }
+
+  editCertificate(c: any) {
+    this.editingCertificateId = c.id;
+    this.newCertificate = {
+      title: c.title || '',
+      issuer: c.issuer || '',
+      issued_at: c.issued_at ? String(c.issued_at).substring(0, 10) : '',
+      image: c.image || '',
+      credential_url: c.credential_url || '',
+      description: c.description || ''
+    };
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  deleteCertificate(id: number) {
+    if (confirm('Supprimer ce certificat ?')) {
+      this.apiService.deleteCertificate(id).subscribe({
+        next: () => {
+          this.loadCertificates();
+          this.showToast('Certificat supprimé', 'success');
+        },
+        error: () => this.showToast('Erreur lors de la suppression', 'error')
+      });
+    }
+  }
+
+  resetCertificateForm() {
+    this.newCertificate = { title: '', issuer: '', issued_at: '', image: '', credential_url: '', description: '' };
+    this.editingCertificateId = null;
+  }
+
   // ---- TESTIMONIALS ----
   saveTestimonial() {
     if (!this.newTestimonial.author || !this.newTestimonial.content) {
@@ -884,7 +944,7 @@ export class AdminDashboard implements OnInit {
   }
 
   // ---- MEDIA MODAL ----
-  openMediaSelector(target: 'project' | 'article') {
+  openMediaSelector(target: 'project' | 'article' | 'certificate') {
     this.mediaSelectionTarget.set(target);
     this.showMediaModal.set(true);
     this.loadMedia(); // Rafraîchit la liste
@@ -896,6 +956,8 @@ export class AdminDashboard implements OnInit {
       this.newProject.image = url;
     } else if (target === 'article') {
       this.newArticle.image = url;
+    } else if (target === 'certificate') {
+      this.newCertificate.image = url;
     }
     this.closeMediaModal();
   }

@@ -246,6 +246,42 @@
           }
         </div>
       </section>
+
+      <!-- Certifications -->
+      @if (certificates().length > 0) {
+        <section class="cv-section" appReveal>
+          <div class="cv-section-header">
+            <div class="cv-section-icon cv-icon-green"><i class="fas fa-certificate"></i></div>
+            <h2>{{ translation.translate('cv.certs_title') }}</h2>
+          </div>
+          <div class="cv-timeline">
+            @for (cert of certificates(); track cert.id) {
+              <div class="cv-timeline-item">
+                <div class="cv-timeline-marker"></div>
+                <div class="cv-timeline-body">
+                  <div class="cv-timeline-header">
+                    <strong>{{ cert.title }}</strong>
+                    @if (cert.issued_at) {
+                      <span class="cv-badge-date">{{ cert.issued_at | date:'MM/yyyy' }}</span>
+                    }
+                  </div>
+                  <p class="cv-timeline-org"><i class="fas fa-award"></i> {{ cert.issuer }}</p>
+                  @if (cert.description) {
+                    <p class="cv-timeline-desc pre-line">{{ cert.description }}</p>
+                  }
+                  @if (cert.credential_url) {
+                    <p class="cv-timeline-desc">
+                      <a [href]="cert.credential_url" target="_blank" rel="noopener noreferrer">
+                        <i class="fas fa-external-link-alt"></i> {{ translation.translate('cv.certs_verify') }}
+                      </a>
+                    </p>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+      }
     </main>
   </div>
 </div>

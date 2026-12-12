@@ -7,7 +7,7 @@ import {
   Project, Skill, Experience, Article, Comment, Message,
   Score, Setting, GuestbookEntry, Testimonial, CompanyService,
   Subscriber, GithubStats, NowData, ChatResponse, ChatHistoryItem, AuthToken,
-  SeoEntry, MediaItem
+  SeoEntry, MediaItem, Certificate
 } from '../models/api.models';
 
 @Injectable({
@@ -49,6 +49,22 @@ export class ApiService {
 
   deleteExperience(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/experiences/${id}`);
+  }
+
+  getCertificates(): Observable<Certificate[]> {
+    return this.http.get<Certificate[]>(`${this.apiUrl}/certificates`);
+  }
+
+  addCertificate(data: Partial<Certificate>): Observable<Certificate> {
+    return this.http.post<Certificate>(`${this.apiUrl}/certificates`, data);
+  }
+
+  updateCertificate(id: number, data: Partial<Certificate>): Observable<Certificate> {
+    return this.http.put<Certificate>(`${this.apiUrl}/certificates/${id}`, data);
+  }
+
+  deleteCertificate(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/certificates/${id}`);
   }
 
   getSkills(): Observable<Skill[]> {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Experience;
 use App\Models\Skill;
+use App\Models\Certificate;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class CvController extends Controller
@@ -17,7 +18,8 @@ class CvController extends Controller
 
         $data = [
             'experiences' => $experiences,
-            'skills' => $skills
+            'skills' => $skills,
+            'certificates' => Certificate::orderByRaw('issued_at IS NULL')->orderBy('issued_at', 'desc')->get(),
         ];
 
         $pdf = Pdf::loadView('cv', $data);

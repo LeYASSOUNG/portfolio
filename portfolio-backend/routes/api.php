@@ -19,6 +19,7 @@ Route::get('/projects', [ProjectController::class, 'index']);
 Route::get('/projects/{project}', [ProjectController::class, 'show']);
 Route::get('/skills', [SkillController::class, 'index']);
 Route::get('/experiences', [ExperienceController::class, 'index']);
+Route::get('/certificates', [\App\Http\Controllers\Api\CertificateController::class, 'index']);
 Route::post('/messages', [MessageController::class, 'store'])->middleware('throttle:3,1');
 Route::get('/scores', [ScoreController::class, 'index'])->middleware('throttle:60,1');
 Route::post('/scores', [ScoreController::class, 'store'])->middleware('throttle:10,1');
@@ -67,6 +68,7 @@ Route::middleware(['auth:sanctum', 'abilities:admin'])->group(function () {
     
     Route::apiResource('projects', ProjectController::class)->except(['index', 'show']);
     Route::apiResource('experiences', ExperienceController::class)->except(['index', 'show']);
+    Route::apiResource('certificates', \App\Http\Controllers\Api\CertificateController::class)->except(['index', 'show']);
     Route::apiResource('skills', SkillController::class)->except(['index', 'show']);
     Route::apiResource('messages', MessageController::class)->only(['index', 'destroy']);
     Route::apiResource('articles', ArticleController::class)->except(['index', 'show']);

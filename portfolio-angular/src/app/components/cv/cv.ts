@@ -21,6 +21,7 @@ import { DatePipe } from '@angular/common';
 export class Cv implements OnInit {
   skills = signal<any[]>([]);
   experiences = signal<any[]>([]);
+  certificates = signal<any[]>([]);
   settings = signal<any>({});
   apiUrl = environment.apiUrl;
 
@@ -45,6 +46,11 @@ export class Cv implements OnInit {
 
     this.apiService.getExperiences().subscribe(data => {
       this.experiences.set(data);
+    });
+
+    this.apiService.getCertificates().subscribe({
+      next: data => this.certificates.set(data),
+      error: () => this.certificates.set([])
     });
     
     this.apiService.getSettings().subscribe(data => {
