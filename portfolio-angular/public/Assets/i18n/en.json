@@ -16,10 +16,10 @@
     "socials": "Socials"
   },
   "hero": {
-    "badge": "Available — Internship, Junior Full Stack & Freelance",
+    "badge": "Full-stack Web Developer · Côte d’Ivoire",
     "greeting": "Hello, I am",
-    "title": "Full Stack Angular & Laravel Developer",
-    "desc": "I build fast, secure, production-ready web applications with <strong>Angular, Laravel & PostgreSQL</strong> — from REST APIs to cloud deployment.",
+    "title": "Turning your ideas into useful, polished web experiences.",
+    "desc": "I am Yassoungo Diarrassouba, a full-stack developer holding a MIAGE Bachelor’s degree from the Polytechnic University of Bingerville. I build web applications end to end, from user interface to business logic, with close attention to user experience and technical quality.",
     "cta_contact": "Contact Me",
     "cta_projects": "View Projects",
     "exp": "Years Exp.",
@@ -31,8 +31,8 @@
   "about": {
     "title": "About Me",
     "subtitle": "The intersection of human creativity and technical precision.",
-    "who": "Who am I?",
-    "desc": "I am a <strong>Full Stack Angular & Laravel Developer</strong> based in <strong>Côte d'Ivoire</strong> and a <strong>MIAGE Bachelor's</strong> student. I turn complex business requirements into reliable, tested, scalable applications.",
+    "who": "From a real need to a well-crafted web solution.",
+    "desc": "I enjoy understanding a need, clarifying it, and turning it into an application that is easy to use and solid to maintain. My work spans both crafting user interfaces and building the features and services that power them.<br><br>My MIAGE background taught me how to connect business goals with technical choices. I keep growing my skills through projects that combine functionality, clarity, and attention to detail.<br><br>Have a project or want to connect? <a href=\"#contact\"><strong>Let’s talk</strong></a>.",
     "webdev": "Web Development",
     "webdev_sub": "Modern & Responsive",
     "cloud": "Cloud Architecture",
