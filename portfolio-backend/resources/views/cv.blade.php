@@ -91,17 +91,20 @@
 
     <div class="header">
         <h1>YASSOUNGO YOUSSOUF DIARRASSOUBA</h1>
-        <p>Développeur Full Stack & Créateur d'Expériences Numériques</p>
+        <p>Développeur Web Full Stack · Diplômé Licence MIAGE</p>
         <div class="contact-info">
-            +225 07 49 67 90 02 | +225 01 52 52 26 28<br>
-            diarrassoubayassoungo33@gmail.com | Côte d'Ivoire
+            +225 07 49 67 90 02 | +225 01 52 52 26 28 | Côte d'Ivoire<br>
+            <a href="mailto:diarrassoubayassoungo33@gmail.com" style="color:#4f46e5;text-decoration:none;">diarrassoubayassoungo33@gmail.com</a> |
+            <a href="https://leyassoung-portfolio.vercel.app" style="color:#4f46e5;text-decoration:none;">Portfolio</a> |
+            <a href="https://github.com/LeYASSOUNG" style="color:#4f46e5;text-decoration:none;">GitHub</a> |
+            <a href="https://www.linkedin.com/in/yassoungo-youssouf-diarrassouba-0b7037306" style="color:#4f46e5;text-decoration:none;">LinkedIn</a>
         </div>
     </div>
 
     <div class="section">
         <h2>Profil</h2>
         <p class="item-desc">
-            Passionné par le développement web et la création d'interfaces innovantes. J'accompagne les entreprises et les particuliers dans la transformation de leurs idées en solutions numériques performantes, modernes et évolutives.
+            Développeur web full-stack diplômé d'une licence MIAGE de l'Université Polytechnique de Bingerville. Je conçois des applications web de bout en bout, de l'interface à la logique métier, avec une attention particulière à l'expérience utilisateur et à la qualité technique.
         </p>
     </div>
 
@@ -139,6 +142,26 @@
     </div>
     @endif
 
+    @if(!empty($projects) && count($projects) > 0)
+    <div class="section">
+        <h2>Projets Clés</h2>
+        @foreach($projects as $proj)
+        <div class="item">
+            <div>
+                <span class="item-title">{{ $proj->title }}</span>
+                @if($proj->link)
+                <span class="item-date">{{ $proj->link }}</span>
+                @endif
+                <div class="clear"></div>
+            </div>
+            @if($proj->description)
+            <div class="item-desc">{{ \Illuminate\Support\Str::limit($proj->description, 220) }}</div>
+            @endif
+        </div>
+        @endforeach
+    </div>
+    @endif
+
     <div class="section">
         <h2>Compétences Techniques</h2>
         <div class="skills-container">
@@ -156,10 +179,25 @@
         <div class="item">
             <div>
                 <span class="item-title">Licence MIAGE</span>
-                <span class="item-date">2023 - Présent</span>
+                <span class="item-date">2023 - 2026</span>
                 <div class="clear"></div>
             </div>
             <div class="item-subtitle">Université Polytechnique de Bingerville (UPB)</div>
+        </div>
+        <div class="item">
+            <div>
+                <span class="item-title">Baccalauréat Série D</span>
+                <span class="item-date">2022 - 2023</span>
+                <div class="clear"></div>
+            </div>
+            <div class="item-subtitle">Lycée Moderne de Tiassalé</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Langues</h2>
+        <div class="item-desc">
+            <strong>Français</strong> : Langue maternelle &nbsp;|&nbsp; <strong>Anglais</strong> : Intermédiaire (technique)
         </div>
     </div>
 

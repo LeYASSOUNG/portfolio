@@ -39,22 +39,27 @@ export class Cv implements OnInit {
       window.scrollTo(0, 0);
     }
 
-    this.apiService.getSkills().subscribe(data => {
-      this.skills.set(data);
-      setTimeout(() => this.initSkillObserver(), 100);
+    this.apiService.getSkills().subscribe({
+      next: data => {
+        this.skills.set(data);
+        setTimeout(() => this.initSkillObserver(), 100);
+      },
+      error: () => this.skills.set([])
     });
 
-    this.apiService.getExperiences().subscribe(data => {
-      this.experiences.set(data);
+    this.apiService.getExperiences().subscribe({
+      next: data => this.experiences.set(data),
+      error: () => this.experiences.set([])
     });
 
     this.apiService.getCertificates().subscribe({
       next: data => this.certificates.set(data),
       error: () => this.certificates.set([])
     });
-    
-    this.apiService.getSettings().subscribe(data => {
-      this.settings.set(data);
+
+    this.apiService.getSettings().subscribe({
+      next: data => this.settings.set(data),
+      error: () => this.settings.set({})
     });
   }
 
@@ -64,6 +69,12 @@ export class Cv implements OnInit {
 
   trackCvDownload() {
     this.apiService.trackView('/event/cv-download').subscribe();
+  }
+
+  printCv() {
+    if (typeof window !== 'undefined') {
+      window.print();
+    }
   }
 
   private initSkillObserver() {
