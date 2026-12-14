@@ -1,3 +1,4 @@
+<div class="reading-progress-bar" [style.width.%]="scrollProgress()" aria-hidden="true"></div>
 <app-navbar></app-navbar>
 
 <main class="page-container blog-post-main">
@@ -14,6 +15,7 @@
         </h1>
         <div class="blog-post-meta">
           <span><i class="far fa-calendar-alt"></i> {{ article().created_at | date:'dd MMMM yyyy' }}</span>
+          <span><i class="far fa-clock"></i> {{ readingMinutes() }} {{ translation.translate('blog.min_read') }}</span>
           <span><i class="fas fa-user-circle"></i> Diarrassouba</span>
         </div>
       </header>

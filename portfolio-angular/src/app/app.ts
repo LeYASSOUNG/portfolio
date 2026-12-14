@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import { Navbar } from './components/navbar/navbar';
 import { Footer } from './components/footer/footer';
 import { Chatbot } from './components/chatbot/chatbot';
+import { CommandPalette } from './components/command-palette/command-palette';
 import { ApiService } from './services/api.service';
 import { MotionService } from './services/motion.service';
 import { HERO_VIDEO_CONFIG } from './data/project-media.data';
@@ -14,7 +15,7 @@ import { filter } from 'rxjs';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar, Footer, Chatbot],
+  imports: [RouterOutlet, Navbar, Footer, Chatbot, CommandPalette],
   templateUrl: './app.html',
 })
 /**

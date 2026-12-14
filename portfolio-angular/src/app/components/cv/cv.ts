@@ -62,6 +62,10 @@ export class Cv implements OnInit {
     return /\.pdf(\?.*)?$/i.test((url || '').trim());
   }
 
+  trackCvDownload() {
+    this.apiService.trackView('/event/cv-download').subscribe();
+  }
+
   private initSkillObserver() {
     if (typeof window === 'undefined') return;
     const skillObserver = new IntersectionObserver(

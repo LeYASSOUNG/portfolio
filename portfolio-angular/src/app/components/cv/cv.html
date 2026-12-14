@@ -5,7 +5,7 @@
     <i class="fas fa-arrow-left"></i>
     <span>{{ translation.translate('cv.back') }}</span>
   </a>
-  <a [href]="apiUrl + '/cv/download'" class="cv-download-btn">
+  <a [href]="apiUrl + '/cv/download'" (click)="trackCvDownload()" class="cv-download-btn">
     <i class="fas fa-file-download" aria-hidden="true"></i>
     <span>{{ translation.translate('cv.download') }}</span>
   </a>
@@ -49,7 +49,7 @@
         <a routerLink="/" class="cv-btn cv-btn-primary">
           <i class="fas fa-arrow-left" aria-hidden="true"></i> {{ translation.translate('cv.back') }}
         </a>
-        <a [href]="apiUrl + '/cv/download'" class="cv-btn cv-btn-secondary">
+        <a [href]="apiUrl + '/cv/download'" (click)="trackCvDownload()" class="cv-btn cv-btn-secondary">
           <i class="fas fa-download" aria-hidden="true"></i> {{ translation.translate('cv.download') }}
         </a>
       </div>

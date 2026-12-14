@@ -154,7 +154,14 @@
     "error": "Error, please try again.",
     "copy": "Copy Email",
     "details": "Contact Details",
-    "address": "Tiassalé, Ivory Coast"
+    "address": "Tiassalé, Ivory Coast",
+    "whatsapp_cta": "Chat on WhatsApp",
+    "call_cta": "Book a call",
+    "estimator_title": "Quick project brief:",
+    "est_vitrine": "Showcase Site",
+    "est_ecommerce": "E-commerce",
+    "est_saas": "Web App / SaaS",
+    "est_api": "API / Backend"
   },
   "footer": {
     "rights": "All rights reserved.",
@@ -238,7 +245,10 @@
     "comment_sent": "Your comment has been sent and is awaiting moderation.",
     "comment_error": "Error sending comment.",
     "not_found": "Article not found or unavailable.",
-    "loading": "Loading article..."
+    "loading": "Loading article...",
+    "search_placeholder": "Search an article...",
+    "min_read": "min read",
+    "no_results": "No articles match your search."
   },
   "guestbook": {
     "title": "Guestbook",

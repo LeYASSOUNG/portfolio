@@ -39,6 +39,7 @@ export class Contact implements AfterViewInit, OnDestroy {
   formMessageText = '';
   emailCopied = false;
   phoneCopied = false;
+  selectedPreset = signal<string | null>(null);
 
   private readonly el: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly ngZone = inject(NgZone);
@@ -159,6 +160,43 @@ export class Contact implements AfterViewInit, OnDestroy {
         }
       }, host);
     });
+  }
+
+  applyProjectPreset(preset: 'vitrine' | 'ecommerce' | 'saas' | 'api'): void {
+    this.selectedPreset.set(preset);
+    if (!this.isBrowser) return;
+
+    const presets: Record<string, { subject: string; message: string }> = {
+      vitrine: {
+        subject: 'Devis — Site Vitrine Moderne',
+        message: 'Bonjour Yassoungo,\n\nJe souhaite créer un site vitrine professionnel (design sur mesure, responsive, SEO). Délai souhaité : ',
+      },
+      ecommerce: {
+        subject: 'Devis — Boutique E-commerce',
+        message: 'Bonjour Yassoungo,\n\nJe souhaite lancer une boutique en ligne avec gestion de catalogue, panier et paiement (Wave / Orange Money / Carte). Détails : ',
+      },
+      saas: {
+        subject: 'Devis — Application Web / SaaS',
+        message: 'Bonjour Yassoungo,\n\nNous avons besoin d\'une application web complète (tableau de bord, authentification, API). Voici notre besoin : ',
+      },
+      api: {
+        subject: 'Devis — Architecture API & Backend',
+        message: 'Bonjour Yassoungo,\n\nNous recherchons un développeur pour concevoir / optimiser une API Laravel & base de données. Contexte : ',
+      },
+    };
+
+    const chosen = presets[preset];
+    const subjectEl = this.el.nativeElement.querySelector('#subject') as HTMLInputElement | null;
+    const messageEl = this.el.nativeElement.querySelector('#message') as HTMLTextAreaElement | null;
+    if (subjectEl) {
+      subjectEl.value = chosen.subject;
+      subjectEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (messageEl) {
+      messageEl.value = chosen.message;
+      messageEl.dispatchEvent(new Event('input', { bubbles: true }));
+      messageEl.focus();
+    }
   }
 
   async copyText(text: string, type: 'email' | 'phone'): Promise<void> {

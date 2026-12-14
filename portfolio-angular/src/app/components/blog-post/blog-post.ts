@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, HostListener, signal } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -21,6 +21,8 @@ export class BlogPost implements OnInit {
   comments = signal<any[]>([]);
   loading = signal(true);
   notFound = signal(false);
+  readingMinutes = signal(1);
+  scrollProgress = signal(0);
   
   newComment = { author: '', content: '' };
   commentStatus = '';
@@ -46,6 +48,9 @@ export class BlogPost implements OnInit {
             data.image
           );
 
+          const words = contentStr.trim().split(/\s+/).filter(Boolean).length;
+          this.readingMinutes.set(Math.max(1, Math.ceil(words / 200)));
+
           data.content = marked.parse(contentStr) as string;
           this.article.set(data);
           this.loading.set(false);
@@ -61,6 +66,14 @@ export class BlogPost implements OnInit {
       this.loading.set(false);
       this.notFound.set(true);
     }
+  }
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+    this.scrollProgress.set(pct);
   }
 
   loadComments(articleId: number) {

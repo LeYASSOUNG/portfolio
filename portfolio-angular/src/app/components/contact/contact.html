@@ -36,6 +36,25 @@
             <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" />
           </div>
 
+          <!-- Mini-estimateur / Pré-remplissage rapide -->
+          <div class="project-presets" aria-label="Pré-remplir le type de projet">
+            <span class="presets-label">{{ translation.translate('contact.estimator_title') }}</span>
+            <div class="presets-pills">
+              <button type="button" class="preset-pill" [class.active]="selectedPreset() === 'vitrine'" (click)="applyProjectPreset('vitrine')">
+                {{ translation.translate('contact.est_vitrine') }}
+              </button>
+              <button type="button" class="preset-pill" [class.active]="selectedPreset() === 'ecommerce'" (click)="applyProjectPreset('ecommerce')">
+                {{ translation.translate('contact.est_ecommerce') }}
+              </button>
+              <button type="button" class="preset-pill" [class.active]="selectedPreset() === 'saas'" (click)="applyProjectPreset('saas')">
+                {{ translation.translate('contact.est_saas') }}
+              </button>
+              <button type="button" class="preset-pill" [class.active]="selectedPreset() === 'api'" (click)="applyProjectPreset('api')">
+                {{ translation.translate('contact.est_api') }}
+              </button>
+            </div>
+          </div>
+
           <div class="form-row">
             <div class="form-group floating">
               <input
@@ -174,6 +193,25 @@
               </div>
             </div>
           </address>
+
+          <div class="contact-quick-actions">
+            <a
+              href="https://wa.me/2250749679002?text=Bonjour%20Yassoungo%2C%20je%20souhaite%20discuter%20d%27un%20projet."
+              target="_blank"
+              rel="noopener noreferrer"
+              class="quick-action-btn quick-action-btn--whatsapp"
+            >
+              <i class="fab fa-whatsapp" aria-hidden="true"></i>
+              <span>{{ translation.translate('contact.whatsapp_cta') }}</span>
+            </a>
+            <a
+              href="mailto:diarrassoubayassoungo33@gmail.com?subject=Appel%20d%C3%A9couverte%20-%20Portfolio"
+              class="quick-action-btn quick-action-btn--call"
+            >
+              <i class="fas fa-calendar-check" aria-hidden="true"></i>
+              <span>{{ translation.translate('contact.call_cta') }}</span>
+            </a>
+          </div>
 
           <div class="contact-social-footer">
             <h4>{{ translation.translate('nav.socials') }}</h4>

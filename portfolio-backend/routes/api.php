@@ -28,6 +28,8 @@ Route::middleware('throttle:60,1')->group(function () {
     Route::get('/testimonials', [\App\Http\Controllers\Api\TestimonialController::class, 'index']);
     Route::get('/articles/{id}/comments', [\App\Http\Controllers\Api\CommentController::class, 'index'])->whereNumber('id');
     Route::get('/guestbook', [\App\Http\Controllers\Api\GuestbookController::class, 'index']);
+    Route::get('/sitemap.xml', [\App\Http\Controllers\Api\FeedController::class, 'sitemap']);
+    Route::get('/rss.xml', [\App\Http\Controllers\Api\FeedController::class, 'rss']);
 });
 Route::post('/messages', [MessageController::class, 'store'])->middleware('throttle:3,1');
 Route::get('/scores', [ScoreController::class, 'index'])->middleware('throttle:60,1');

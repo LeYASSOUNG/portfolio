@@ -154,7 +154,14 @@
     "error": "Erreur, réessayez.",
     "copy": "Copier l'email",
     "details": "Détails de Contact",
-    "address": "Tiassalé, Côte d'Ivoire"
+    "address": "Tiassalé, Côte d'Ivoire",
+    "whatsapp_cta": "Discuter sur WhatsApp",
+    "call_cta": "Réserver un appel",
+    "estimator_title": "Estimation rapide de projet :",
+    "est_vitrine": "Site Vitrine",
+    "est_ecommerce": "E-commerce",
+    "est_saas": "App Web / SaaS",
+    "est_api": "API / Backend"
   },
   "footer": {
     "rights": "Tous droits réservés.",
@@ -238,7 +245,10 @@
     "comment_sent": "Votre commentaire a été envoyé et est en attente de modération.",
     "comment_error": "Erreur lors de l'envoi du commentaire.",
     "not_found": "Article introuvable ou indisponible.",
-    "loading": "Chargement de l'article..."
+    "loading": "Chargement de l'article...",
+    "search_placeholder": "Rechercher un article...",
+    "min_read": "min de lecture",
+    "no_results": "Aucun article ne correspond à votre recherche."
   },
   "guestbook": {
     "title": "Livre d'or",

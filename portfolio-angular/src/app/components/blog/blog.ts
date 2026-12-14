@@ -2,27 +2,37 @@ import { Component, OnInit, signal, computed } from '@angular/core';
 import { ApiService } from '../../services/api.service';
 import { TranslationService } from '../../services/translation.service';
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-blog',
   standalone: true,
-  imports: [DatePipe, RouterModule],
+  imports: [DatePipe, FormsModule, RouterModule],
   templateUrl: './blog.html',
   styleUrl: './blog.css'
 })
 export class Blog implements OnInit {
   articles = signal<any[]>([]);
+  searchQuery = signal('');
   currentPage = signal(1);
   itemsPerPage = 6;
 
+  filteredArticles = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return this.articles();
+    return this.articles().filter((a: any) =>
+      (a.title || '').toLowerCase().includes(q) || (a.content || '').toLowerCase().includes(q)
+    );
+  });
+
   paginatedArticles = computed(() => {
     const start = (this.currentPage() - 1) * this.itemsPerPage;
-    return this.articles().slice(start, start + this.itemsPerPage);
+    return this.filteredArticles().slice(start, start + this.itemsPerPage);
   });
 
   totalPages = computed(() => {
-    return Math.ceil(this.articles().length / this.itemsPerPage);
+    return Math.ceil(this.filteredArticles().length / this.itemsPerPage);
   });
 
   constructor(
@@ -39,6 +49,16 @@ export class Blog implements OnInit {
       },
       error: () => this.articles.set([])
     });
+  }
+
+  onSearchChange(value: string) {
+    this.searchQuery.set(value);
+    this.currentPage.set(1);
+  }
+
+  readingTime(content?: string): number {
+    const words = (content || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.ceil(words / 200));
   }
 
   nextPage() {

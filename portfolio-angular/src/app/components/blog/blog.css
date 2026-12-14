@@ -129,3 +129,34 @@
     margin-top: 2.5rem;
   }
 }
+
+.blog-search-wrap {
+  position: relative;
+  max-width: 420px;
+  margin: 1.25rem auto 0;
+}
+
+.blog-search-wrap i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted, #94a3b8);
+  pointer-events: none;
+}
+
+.blog-search-input {
+  width: 100%;
+  padding: 0.7rem 1rem 0.7rem 2.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.55);
+  color: var(--text-main, #f1f5f9);
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.blog-search-input:focus {
+  border-color: rgba(99, 102, 241, 0.7);
+}
