@@ -1,5 +1,6 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { ApiService } from '../../services/api.service';
+import { TranslationService } from '../../services/translation.service';
 import { DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
 
@@ -24,7 +25,10 @@ export class Blog implements OnInit {
     return Math.ceil(this.articles().length / this.itemsPerPage);
   });
 
-  constructor(private apiService: ApiService) { }
+  constructor(
+    private apiService: ApiService,
+    public translation: TranslationService
+  ) {}
 
   ngOnInit() {
     this.apiService.getArticles().subscribe({

@@ -5,7 +5,7 @@
   @if (article()) {
     <article>
       <a routerLink="/blog" class="blog-back-link">
-        <i class="fas fa-arrow-left"></i> Retour au blog
+        <i class="fas fa-arrow-left"></i> {{ translation.translate('blog.back') }}
       </a>
 
       <header class="blog-post-header">
@@ -28,12 +28,12 @@
       
       <!-- ==================== COMMENTAIRES ==================== -->
       <section class="comments-section">
-        <h3 class="gradient-text comments-title"><i class="fas fa-comments"></i> Commentaires</h3>
+        <h3 class="gradient-text comments-title"><i class="fas fa-comments"></i> {{ translation.translate('blog.comments_title') }}</h3>
         
         <!-- Liste des commentaires approuvés -->
         <div class="comments-list">
           @if (comments().length === 0) {
-            <p class="comments-empty">Aucun commentaire pour le moment. Soyez le premier à réagir !</p>
+            <p class="comments-empty">{{ translation.translate('blog.comments_empty') }}</p>
           } @else {
             @for (c of comments(); track c.id) {
               <div class="comment-card glass-card">
@@ -49,7 +49,7 @@
 
         <!-- Formulaire d'ajout de commentaire -->
         <div class="comment-form-container glass-card">
-          <h4 class="comment-form-title">Laisser un commentaire</h4>
+          <h4 class="comment-form-title">{{ translation.translate('blog.comment_form_title') }}</h4>
           
           @if (commentStatus) {
             <div class="alert comment-alert">
@@ -58,10 +58,10 @@
           }
           
           <form (submit)="submitComment($event)" class="comment-form">
-            <input type="text" [(ngModel)]="newComment.author" name="author" placeholder="Votre nom" required class="comment-input">
-            <textarea [(ngModel)]="newComment.content" name="content" placeholder="Votre commentaire..." required rows="4" class="comment-textarea"></textarea>
+            <input type="text" [(ngModel)]="newComment.author" name="author" [placeholder]="translation.translate('blog.comment_name')" [attr.aria-label]="translation.translate('blog.comment_name')" required class="comment-input">
+            <textarea [(ngModel)]="newComment.content" name="content" [placeholder]="translation.translate('blog.comment_body')" [attr.aria-label]="translation.translate('blog.comment_body')" required rows="4" class="comment-textarea"></textarea>
             <button type="submit" class="btn-primary comment-submit-btn">
-              <i class="fas fa-paper-plane"></i> Envoyer
+              <i class="fas fa-paper-plane"></i> {{ translation.translate('blog.comment_submit') }}
             </button>
           </form>
         </div>
@@ -70,13 +70,13 @@
   } @else if (notFound()) {
     <div class="blog-loading">
       <i class="fas fa-exclamation-triangle"></i>
-      <p>Article introuvable ou indisponible.</p>
-      <a routerLink="/blog" class="btn-outline mt-15">Retour au blog</a>
+      <p>{{ translation.translate('blog.not_found') }}</p>
+      <a routerLink="/blog" class="btn-outline mt-15">{{ translation.translate('blog.back') }}</a>
     </div>
   } @else {
     <div class="blog-loading">
       <i class="fas fa-spinner fa-spin"></i>
-      <p>Chargement de l'article...</p>
+      <p>{{ translation.translate('blog.loading') }}</p>
     </div>
   }
 

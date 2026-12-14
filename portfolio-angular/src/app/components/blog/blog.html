@@ -1,13 +1,13 @@
 <main class="page-container blog-main">
   <header class="blog-header">
-    <h1 class="gradient-text blog-title">Le Blog Technique</h1>
-    <p class="blog-subtitle">Partage d'expertise, découvertes techniques et retours d'expérience.</p>
+    <h1 class="gradient-text blog-title">{{ translation.translate('blog.title') }}</h1>
+    <p class="blog-subtitle">{{ translation.translate('blog.subtitle') }}</p>
   </header>
 
   @if (articles().length === 0) {
     <div class="blog-empty">
       <i class="fas fa-newspaper"></i>
-      <p>Aucun article publié pour le moment.</p>
+      <p>{{ translation.translate('blog.empty') }}</p>
     </div>
   } @else {
     <div class="blog-grid">
@@ -25,7 +25,7 @@
               {{ article.content.substring(0, 150) }}...
             </p>
             <a [routerLink]="['/blog', article.slug]" class="blog-card-link">
-              Lire la suite <i class="fas fa-arrow-right"></i>
+              {{ translation.translate('blog.read_more') }} <i class="fas fa-arrow-right"></i>
             </a>
           </div>
         </article>
@@ -36,11 +36,11 @@
   @if (totalPages() > 1) {
     <div class="blog-pagination">
       <button class="btn-secondary" (click)="prevPage()" [disabled]="currentPage() === 1">
-        <i class="fas fa-chevron-left"></i> Précédent
+        <i class="fas fa-chevron-left"></i> {{ translation.translate('blog.prev') }}
       </button>
-      <span class="pagination-info">Page {{ currentPage() }} sur {{ totalPages() }}</span>
+      <span class="pagination-info">{{ translation.translate('blog.page_label') }} {{ currentPage() }} {{ translation.translate('blog.of_label') }} {{ totalPages() }}</span>
       <button class="btn-secondary" (click)="nextPage()" [disabled]="currentPage() === totalPages()">
-        Suivant <i class="fas fa-chevron-right"></i>
+        {{ translation.translate('blog.next') }} <i class="fas fa-chevron-right"></i>
       </button>
     </div>
   }

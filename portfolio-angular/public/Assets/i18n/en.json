@@ -6,6 +6,7 @@
     "skills": "Skills",
     "projects": "Projects",
     "game": "Puzzle",
+    "guestbook": "Guestbook",
     "contact": "Contact",
     "cv": "My Resume",
     "present": "Present",
@@ -212,5 +213,46 @@
       "music": "Music",
       "travel": "Travel"
     }
+  },
+  "now": {
+    "aria_section": "Currently",
+    "last_commit": "Latest commit",
+    "listening": "Now playing"
+  },
+  "blog": {
+    "title": "Tech Blog",
+    "subtitle": "Sharing expertise, technical discoveries, and lessons learned.",
+    "empty": "No published articles yet.",
+    "read_more": "Read more",
+    "prev": "Previous",
+    "next": "Next",
+    "page_label": "Page",
+    "of_label": "of",
+    "back": "Back to blog",
+    "comments_title": "Comments",
+    "comments_empty": "No comments yet. Be the first to react!",
+    "comment_form_title": "Leave a comment",
+    "comment_name": "Your name",
+    "comment_body": "Your comment...",
+    "comment_submit": "Send",
+    "comment_sent": "Your comment has been sent and is awaiting moderation.",
+    "comment_error": "Error sending comment.",
+    "not_found": "Article not found or unavailable.",
+    "loading": "Loading article..."
+  },
+  "guestbook": {
+    "title": "Guestbook",
+    "subtitle": "Leave a mark of your visit! Sign in with GitHub to share your thoughts.",
+    "auth_title": "Sign in required",
+    "auth_desc": "To prevent spam, you must sign in with GitHub to post a message.",
+    "auth_btn": "Sign in with GitHub",
+    "connected_as": "Signed in as",
+    "connected": "Signed in",
+    "logout": "Log out",
+    "placeholder": "Write your public message here...",
+    "sending": "Sending...",
+    "publish": "Post message",
+    "recent_title": "Recent messages",
+    "empty": "No messages yet. Be the first to sign the guestbook!"
   }
 }

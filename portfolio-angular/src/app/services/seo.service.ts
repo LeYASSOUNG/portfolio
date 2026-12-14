@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 const SITE_BASE_URL = 'https://leyassoung-portfolio.vercel.app';
-const DEFAULT_OG_IMAGE = `${SITE_BASE_URL}/Assets/images/og-preview.png`;
+const DEFAULT_OG_IMAGE = `${SITE_BASE_URL}/Assets/images/og-preview.jpg`;
 
 @Injectable({
   providedIn: 'root'

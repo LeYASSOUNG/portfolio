@@ -1,5 +1,5 @@
 @if (loading() || github() || spotify()) {
-<section class="now-section" appReveal aria-label="En ce moment">
+<section class="now-section" appReveal [attr.aria-label]="translation.translate('now.aria_section')">
   <div class="now-container">
 
     <!-- GitHub Card -->
@@ -12,7 +12,7 @@
       <div class="now-card__body">
         <span class="now-card__label">
           <span class="now-dot now-dot--green"></span>
-          Dernier commit
+          {{ translation.translate('now.last_commit') }}
         </span>
         <p class="now-card__title">{{ github().message }}</p>
         <span class="now-card__meta">
@@ -33,7 +33,7 @@
       <div class="now-card__body">
         <span class="now-card__label">
           <span class="now-dot now-dot--spotify"></span>
-          En écoute
+          {{ translation.translate('now.listening') }}
         </span>
         <p class="now-card__title">{{ spotify().title }}</p>
         <span class="now-card__meta">{{ spotify().artist }}</span>

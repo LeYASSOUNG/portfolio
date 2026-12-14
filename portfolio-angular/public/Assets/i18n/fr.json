@@ -6,6 +6,7 @@
     "skills": "Compétences",
     "projects": "Projets",
     "game": "Puzzle",
+    "guestbook": "Livre d'or",
     "contact": "Contact",
     "cv": "Mon CV",
     "present": "Présent",
@@ -212,5 +213,46 @@
       "music": "Musique",
       "travel": "Voyage"
     }
+  },
+  "now": {
+    "aria_section": "En ce moment",
+    "last_commit": "Dernier commit",
+    "listening": "En écoute"
+  },
+  "blog": {
+    "title": "Le Blog Technique",
+    "subtitle": "Partage d'expertise, découvertes techniques et retours d'expérience.",
+    "empty": "Aucun article publié pour le moment.",
+    "read_more": "Lire la suite",
+    "prev": "Précédent",
+    "next": "Suivant",
+    "page_label": "Page",
+    "of_label": "sur",
+    "back": "Retour au blog",
+    "comments_title": "Commentaires",
+    "comments_empty": "Aucun commentaire pour le moment. Soyez le premier à réagir !",
+    "comment_form_title": "Laisser un commentaire",
+    "comment_name": "Votre nom",
+    "comment_body": "Votre commentaire...",
+    "comment_submit": "Envoyer",
+    "comment_sent": "Votre commentaire a été envoyé et est en attente de modération.",
+    "comment_error": "Erreur lors de l'envoi du commentaire.",
+    "not_found": "Article introuvable ou indisponible.",
+    "loading": "Chargement de l'article..."
+  },
+  "guestbook": {
+    "title": "Livre d'or",
+    "subtitle": "Laissez une trace de votre passage ! Connectez-vous avec GitHub pour partager vos impressions.",
+    "auth_title": "Connexion requise",
+    "auth_desc": "Pour éviter le spam, vous devez vous connecter via GitHub pour publier un message.",
+    "auth_btn": "Se connecter avec GitHub",
+    "connected_as": "Connecté en tant que",
+    "connected": "Connecté",
+    "logout": "Déconnexion",
+    "placeholder": "Écrivez votre message public ici...",
+    "sending": "Envoi...",
+    "publish": "Publier le message",
+    "recent_title": "Messages récents",
+    "empty": "Aucun message pour le moment. Soyez le premier à signer le livre d'or !"
   }
 }

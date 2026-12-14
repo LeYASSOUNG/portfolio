@@ -1,16 +1,16 @@
 <div class="guestbook-container">
   <div class="guestbook-header" appReveal>
-    <h2 class="gradient-text"><i class="fas fa-book-open"></i> Livre d'or</h2>
-    <p>Laissez une trace de votre passage ! Connectez-vous avec GitHub pour partager vos impressions.</p>
+    <h2 class="gradient-text"><i class="fas fa-book-open"></i> {{ translation.translate('guestbook.title') }}</h2>
+    <p>{{ translation.translate('guestbook.subtitle') }}</p>
   </div>
 
   <div class="guestbook-auth-section" appReveal *ngIf="!isAuthenticated()">
     <div class="glass-card auth-card magnetic">
       <i class="fab fa-github auth-icon"></i>
-      <h3>Connexion requise</h3>
-      <p>Pour éviter le spam, vous devez vous connecter via GitHub pour publier un message.</p>
+      <h3>{{ translation.translate('guestbook.auth_title') }}</h3>
+      <p>{{ translation.translate('guestbook.auth_desc') }}</p>
       <button (click)="loginWithGithub()" class="btn-primary mt-15">
-        <i class="fab fa-github"></i> Se connecter avec GitHub
+        <i class="fab fa-github"></i> {{ translation.translate('guestbook.auth_btn') }}
       </button>
     </div>
   </div>
@@ -20,15 +20,15 @@
       <div class="compose-header">
         <span class="user-badge" *ngIf="user()">
           <img [src]="user()?.avatar || 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2732%27 fill=%27%232563eb%27/%3E%3Ccircle cx=%2732%27 cy=%2724%27 r=%2711%27 fill=%27%23fff%27 fill-opacity=%27.9%27/%3E%3Cpath d=%27M14 54c0-10 8-16 18-16s18 6 18 16%27 fill=%27%23fff%27 fill-opacity=%27.9%27/%3E%3C/svg%3E'" [alt]="user()?.name || 'Avatar'" title="{{ user()?.name || 'Avatar' }}" class="connected-avatar">
-          Connecté en tant que <strong>{{ user()?.name }}</strong>
+          {{ translation.translate('guestbook.connected_as') }} <strong>{{ user()?.name }}</strong>
         </span>
-        <span class="user-badge" *ngIf="!user()"><i class="fas fa-check-circle text-green"></i> Connecté</span>
-        <button (click)="logout()" class="btn-text-danger"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+        <span class="user-badge" *ngIf="!user()"><i class="fas fa-check-circle text-green"></i> {{ translation.translate('guestbook.connected') }}</span>
+        <button (click)="logout()" class="btn-text-danger"><i class="fas fa-sign-out-alt"></i> {{ translation.translate('guestbook.logout') }}</button>
       </div>
       <textarea 
         [(ngModel)]="newMessage" 
-        aria-label="Message pour le livre d'or"
-        placeholder="Écrivez votre message public ici..." 
+        [attr.aria-label]="translation.translate('guestbook.placeholder')"
+        [placeholder]="translation.translate('guestbook.placeholder')" 
         class="form-control guestbook-textarea"
         rows="4">
       </textarea>
@@ -36,13 +36,13 @@
         (click)="submitMessage()" 
         [disabled]="isSubmitting() || !newMessage().trim()" 
         class="btn-primary mt-15">
-        <i class="fas fa-paper-plane"></i> {{ isSubmitting() ? 'Envoi...' : 'Publier le message' }}
+        <i class="fas fa-paper-plane"></i> {{ isSubmitting() ? translation.translate('guestbook.sending') : translation.translate('guestbook.publish') }}
       </button>
     </div>
   </div>
 
   <div class="guestbook-entries" appReveal>
-    <h3 class="entries-title"><i class="fas fa-comments"></i> Messages récents ({{ entries().length }})</h3>
+    <h3 class="entries-title"><i class="fas fa-comments"></i> {{ translation.translate('guestbook.recent_title') }} ({{ entries().length }})</h3>
     
     <div class="entries-grid">
       @for (entry of entries(); track entry.id) {
@@ -63,7 +63,7 @@
       @if (entries().length === 0) {
         <div class="empty-state">
           <i class="fas fa-wind"></i>
-          <p>Aucun message pour le moment. Soyez le premier à signer le livre d'or !</p>
+          <p>{{ translation.translate('guestbook.empty') }}</p>
         </div>
       }
     </div>

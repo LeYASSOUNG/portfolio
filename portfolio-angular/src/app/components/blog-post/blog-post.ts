@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { Navbar } from '../navbar/navbar';
 import { Footer } from '../footer/footer';
 import { SeoService } from '../../services/seo.service';
+import { TranslationService } from '../../services/translation.service';
 import { marked } from 'marked';
 
 @Component({
@@ -27,7 +28,8 @@ export class BlogPost implements OnInit {
   constructor(
     private apiService: ApiService,
     private route: ActivatedRoute,
-    private seo: SeoService
+    private seo: SeoService,
+    public translation: TranslationService
   ) {}
 
   ngOnInit() {
@@ -74,12 +76,12 @@ export class BlogPost implements OnInit {
 
     this.apiService.postComment(this.article().id, this.newComment.author, this.newComment.content).subscribe({
       next: () => {
-        this.commentStatus = 'Votre commentaire a été envoyé et est en attente de modération.';
+        this.commentStatus = this.translation.translate('blog.comment_sent');
         this.newComment = { author: '', content: '' };
         setTimeout(() => this.commentStatus = '', 5000);
       },
       error: () => {
-        this.commentStatus = 'Erreur lors de l\'envoi du commentaire.';
+        this.commentStatus = this.translation.translate('blog.comment_error');
       }
     });
   }

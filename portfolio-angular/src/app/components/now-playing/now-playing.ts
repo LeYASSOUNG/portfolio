@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RevealDirective } from '../../directives/reveal.directive';
 import { ApiService } from '../../services/api.service';
+import { TranslationService } from '../../services/translation.service';
 
 @Component({
   selector: 'app-now-playing',
@@ -15,7 +16,10 @@ export class NowPlaying implements OnInit {
   spotify = signal<any>(null);
   loading = signal(true);
 
-  constructor(private apiService: ApiService) {}
+  constructor(
+    private apiService: ApiService,
+    public translation: TranslationService
+  ) {}
 
   ngOnInit() {
     this.apiService.getNow().subscribe({
