@@ -5,7 +5,7 @@
     <i class="fas fa-arrow-left"></i>
     <span>{{ translation.translate('cv.back') }}</span>
   </a>
-  <div style="display:flex;gap:10px;align-items:center;">
+  <div class="cv-topbar-actions">
     <button type="button" (click)="printCv()" class="cv-back-btn">
       <i class="fas fa-print" aria-hidden="true"></i>
       <span>{{ translation.translate('cv.print') }}</span>
@@ -165,9 +165,7 @@
         <p class="cv-role-title">{{ translation.translate('cv.role') }}</p>
         <div class="cv-header-tag-row">
           <span class="cv-tag"><i class="fas fa-university"></i> UPB — Bingerville</span>
-          <span class="cv-tag"
-            ><i class="fas fa-calendar-alt"></i> 2023 – {{ translation.translate('nav.present') }}</span
-          >
+          <span class="cv-tag"><i class="fas fa-calendar-alt"></i> 2023 – 2026</span>
           <span class="cv-tag"><i class="fas fa-map-marker-alt"></i> Côte d'Ivoire</span>
         </div>
       </div>
@@ -198,7 +196,7 @@
             <div class="cv-timeline-body">
               <div class="cv-timeline-header">
                 <strong>{{ translation.translate('cv.miage') }}</strong>
-                <span class="cv-badge-date">2023 — {{ translation.translate('nav.present') }}</span>
+                <span class="cv-badge-date">2023 — 2026</span>
               </div>
               <p class="cv-timeline-org"><i class="fas fa-university"></i> Université Polytechnique de Bingerville</p>
               <p class="cv-timeline-desc">{{ translation.translate('cv.miage_desc') }}</p>

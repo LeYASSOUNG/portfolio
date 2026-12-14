@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <title>CV - Diarrassouba Yassoungo</title>
     <style>
+        @page {
+            margin: 18px 24px;
+        }
         body {
             font-family: 'Helvetica', 'Arial', sans-serif;
             color: #333;
@@ -46,7 +49,8 @@
             text-transform: uppercase;
         }
         .item {
-            margin-bottom: 15px;
+            margin-bottom: 14px;
+            page-break-inside: avoid;
         }
         .item-title {
             font-weight: bold;
@@ -150,7 +154,7 @@
             <div>
                 <span class="item-title">{{ $proj->title }}</span>
                 @if($proj->link)
-                <span class="item-date">{{ $proj->link }}</span>
+                <span class="item-date"><a href="{{ $proj->link }}" style="color:#4f46e5;text-decoration:none;">{{ parse_url($proj->link, PHP_URL_HOST) ?: 'Voir' }}</a></span>
                 @endif
                 <div class="clear"></div>
             </div>

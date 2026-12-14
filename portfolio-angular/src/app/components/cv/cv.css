@@ -1020,3 +1020,9 @@ html:not(.dark) .cv-sidebar {
 .cv-cert-verify-link:hover {
   text-decoration: underline;
 }
+
+.cv-topbar-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
