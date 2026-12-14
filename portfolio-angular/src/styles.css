@@ -765,3 +765,38 @@ body.light-theme .glass-input::placeholder {
     right: 1.25rem !important;
   }
 }
+
+/* ---- Bouton WhatsApp flottant (bas-gauche, sans chevauchement avec le chatbot à droite) ---- */
+.whatsapp-float-btn {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 900;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  font-size: 1.55rem;
+  text-decoration: none;
+  box-shadow: 0 10px 25px rgba(22, 163, 74, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.whatsapp-float-btn:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 14px 30px rgba(22, 163, 74, 0.6);
+}
+
+@media (max-width: 640px) {
+  .whatsapp-float-btn {
+    left: 16px;
+    bottom: 16px;
+    width: 46px;
+    height: 46px;
+    font-size: 1.35rem;
+  }
+}
