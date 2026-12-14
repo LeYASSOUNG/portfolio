@@ -16,10 +16,10 @@
     "socials": "Socials"
   },
   "hero": {
-    "badge": "Available for new projects",
+    "badge": "Available — Internship, Junior Full Stack & Freelance",
     "greeting": "Hello, I am",
-    "title": "Full Stack Digital Architect",
-    "desc": "I merge code and design to create <strong>exceptional</strong> digital experiences, combining raw performance with premium aesthetics in the <strong>JavaScript</strong> ecosystem.",
+    "title": "Full Stack Angular & Laravel Developer",
+    "desc": "I build fast, secure, production-ready web applications with <strong>Angular, Laravel & PostgreSQL</strong> — from REST APIs to cloud deployment.",
     "cta_contact": "Contact Me",
     "cta_projects": "View Projects",
     "exp": "Years Exp.",
@@ -32,7 +32,7 @@
     "title": "About Me",
     "subtitle": "The intersection of human creativity and technical precision.",
     "who": "Who am I?",
-    "desc": "I am a <strong>Full Stack Digital Architect</strong> passionate about crafting immersive web experiences, based in <strong>Côte d'Ivoire</strong>. Currently pursuing a <strong>MIAGE Bachelor's degree</strong> (Master's not started yet), my mission is to transform complex ideas into elegant, scalable digital solutions.",
+    "desc": "I am a <strong>Full Stack Angular & Laravel Developer</strong> based in <strong>Côte d'Ivoire</strong> and a <strong>MIAGE Bachelor's</strong> student. I turn complex business requirements into reliable, tested, scalable applications.",
     "webdev": "Web Development",
     "webdev_sub": "Modern & Responsive",
     "cloud": "Cloud Architecture",

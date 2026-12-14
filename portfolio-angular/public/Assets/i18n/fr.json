@@ -16,10 +16,10 @@
     "socials": "Réseaux Sociaux"
   },
   "hero": {
-    "badge": "Disponible pour de nouveaux projets",
+    "badge": "Disponible — Stage, Junior Full Stack & Freelance",
     "greeting": "Bonjour, je suis",
-    "title": "Architecte Digital Full Stack",
-    "desc": "Je fusionne code et design pour créer des expériences digitales <strong>exceptionnelles</strong>, alliant performance brute et esthétique premium sur l'écosystème <strong>JavaScript</strong>.",
+    "title": "Développeur Full Stack Angular & Laravel",
+    "desc": "Je conçois des applications web rapides, sécurisées et prêtes pour la production avec <strong>Angular, Laravel & PostgreSQL</strong> — de l'API REST au déploiement cloud.",
     "cta_contact": "Contactez-moi",
     "cta_projects": "Mes projets",
     "exp": "Ans d'exp.",
@@ -32,7 +32,7 @@
     "title": "À propos de moi",
     "subtitle": "L'intersection entre la créativité humaine et la précision technique.",
     "who": "Qui suis-je ?",
-    "desc": "Je suis un <strong>Architecte Digital Full Stack</strong> passionné par la création d'expériences web immersives, basé en <strong>Côte d'Ivoire</strong>. Actuellement en <strong>Licence MIAGE</strong> (Master pas encore commencé), ma mission est de transformer des idées complexes en solutions digitales élégantes et scalables.",
+    "desc": "Je suis un <strong>Développeur Full Stack Angular & Laravel</strong> basé en <strong>Côte d'Ivoire</strong>, étudiant en <strong>Licence MIAGE</strong>. Je transforme des besoins métier complexes en applications fiables, testées et scalables.",
     "webdev": "Développement Web",
     "webdev_sub": "Modernes & Réactifs",
     "cloud": "Architecture Cloud",
