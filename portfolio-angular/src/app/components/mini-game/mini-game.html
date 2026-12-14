@@ -17,32 +17,46 @@
             {{ translation.translate('game.progress') }}:
             <strong>{{ foundCount() }}/{{ totalCount() }}</strong>
           </span>
+          <span class="stat-pill" aria-label="Chronomètre">
+            <i class="far fa-clock" aria-hidden="true"></i>
+            <strong>{{ elapsedSeconds() }}s</strong>
+          </span>
           <div class="difficulty-group">
-            <button class="difficulty-btn" [class.active]="difficulty() === 'easy'" (click)="setDifficulty('easy')">Facile</button>
-            <button class="difficulty-btn" [class.active]="difficulty() === 'medium'" (click)="setDifficulty('medium')">Moyen</button>
-            <button class="difficulty-btn" [class.active]="difficulty() === 'hard'" (click)="setDifficulty('hard')">Difficile</button>
+            <button type="button" class="difficulty-btn" [class.active]="difficulty() === 'easy'" (click)="setDifficulty('easy')">{{ translation.translate('game.easy') }}</button>
+            <button type="button" class="difficulty-btn" [class.active]="difficulty() === 'medium'" (click)="setDifficulty('medium')">{{ translation.translate('game.medium') }}</button>
+            <button type="button" class="difficulty-btn" [class.active]="difficulty() === 'hard'" (click)="setDifficulty('hard')">{{ translation.translate('game.hard') }}</button>
           </div>
         </div>
 
         <div class="mini-game-actions">
+          <button type="button" class="btn-outline magnetic" (click)="giveHint()" [disabled]="isCompleted()">
+            <i class="fas fa-lightbulb" aria-hidden="true"></i>
+            {{ translation.translate('game.hint_btn') }}
+          </button>
           <button type="button" class="btn-outline magnetic" (click)="clearSelection()">
-            <i class="fas fa-eraser"></i>
+            <i class="fas fa-eraser" aria-hidden="true"></i>
             {{ translation.translate('game.clear') }}
           </button>
           <button type="button" class="btn-primary magnetic" (click)="newGame()">
-            <i class="fas fa-arrows-rotate"></i>
+            <i class="fas fa-arrows-rotate" aria-hidden="true"></i>
             {{ translation.translate('game.new') }}
           </button>
         </div>
       </div>
 
       <p class="mini-game-hint">
-        <i class="fas fa-circle-info"></i>
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
         {{ translation.translate('game.hint') }}
       </p>
 
-      <!-- Plateau de jeu : Grille générée dynamiquement -->
-      <div class="mini-game-board notranslate" translate="no" role="grid" [attr.aria-label]="translation.translate('game.title')">
+      <!-- Plateau de jeu : Grille générée dynamiquement (clic ou glisser-déposer) -->
+      <div
+        class="mini-game-board notranslate"
+        translate="no"
+        role="grid"
+        [attr.aria-label]="translation.translate('game.title')"
+        (pointermove)="onPointerMove($event)"
+      >
         @for (row of board(); track rowTrackBy($index); let r = $index) {
           <div class="board-row" role="row" [style.grid-template-columns]="'repeat(' + gridSize() + ', minmax(0, 1fr))'">
             @for (cell of row; track cellTrackBy($index); let c = $index) {
@@ -50,9 +64,13 @@
                 type="button"
                 class="board-cell"
                 role="gridcell"
+                [attr.data-row]="r"
+                [attr.data-col]="c"
                 [class.selected]="cell.selected"
                 [class.found]="cell.found"
-                (click)="onCellClick(r, c)"
+                (pointerdown)="onPointerDown(r, c, $event)"
+                (keydown.enter)="onCellClick(r, c)"
+                (keydown.space)="$event.preventDefault(); onCellClick(r, c)"
               >
                 {{ cell.letter }}
               </button>
@@ -73,23 +91,35 @@
       <!-- Leaderboard & Sauvegarde -->
       @if (isCompleted() && !gameSaved()) {
         <div class="save-score-form">
-          <h4 class="save-score-title">Termine en {{ timeTaken() }} secondes !</h4>
+          <h4 class="save-score-title">{{ translation.translate('game.completed_in') }} {{ timeTaken() }} {{ translation.translate('game.seconds') }} !</h4>
+          @if (saveError()) {
+            <p class="game-message">{{ saveError() }}</p>
+          }
           <div class="save-score-row">
-            <input type="text" [value]="playerName()" (input)="updatePlayerName($event)" placeholder="Votre Pseudo" class="glass-input save-score-input" title="Votre pseudo pour le classement">
-            <button (click)="saveScore()" class="btn-primary magnetic">Enregistrer le score</button>
+            <input
+              type="text"
+              [value]="playerName()"
+              (input)="updatePlayerName($event)"
+              [placeholder]="translation.translate('game.player_placeholder')"
+              [attr.aria-label]="translation.translate('game.player_placeholder')"
+              class="glass-input save-score-input"
+            >
+            <button type="button" (click)="saveScore()" [disabled]="isSaving() || !playerName().trim()" class="btn-primary magnetic">
+              {{ isSaving() ? translation.translate('game.saving') : translation.translate('game.save_score') }}
+            </button>
           </div>
         </div>
       }
 
       @if (leaderboard().length > 0) {
         <div class="leaderboard-section">
-          <h3 class="text-center gradient-text leaderboard-title">Top 10 - Meilleurs Temps</h3>
+          <h3 class="text-center gradient-text leaderboard-title">{{ translation.translate('game.leaderboard_title') }}</h3>
           <div class="leaderboard-list" role="list" aria-label="Classement des meilleurs scores">
             @for (score of leaderboard(); track score.id; let i = $index) {
               <div class="leaderboard-item" role="listitem">
                 <span class="leaderboard-rank">#{{ i + 1 }}</span>
                 <span class="leaderboard-name">{{ score.player_name }}</span>
-                <span class="leaderboard-time">{{ score.time_taken }} sec</span>
+                <span class="leaderboard-time">{{ score.time_taken }}s</span>
               </div>
             }
           </div>

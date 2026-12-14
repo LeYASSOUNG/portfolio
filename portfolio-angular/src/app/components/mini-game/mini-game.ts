@@ -1,4 +1,5 @@
-import { Component, computed, signal, OnInit } from '@angular/core';
+import { Component, computed, signal, OnInit, OnDestroy, HostListener, Inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { TranslationService } from '../../services/translation.service';
 import { ApiService } from '../../services/api.service';
 import { RevealDirective } from '../../directives/reveal.directive';
@@ -19,8 +20,13 @@ type WordItem = {
   found: boolean;
 };
 
-
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const DEFAULT_WORDS = [
+  'JAVASCRIPT', 'TYPESCRIPT', 'ANGULAR', 'LARAVEL', 'PYTHON',
+  'DOCKER', 'POSTGRES', 'JAVA', 'RUST', 'KOTLIN',
+  'SWIFT', 'REACT', 'NODEJS', 'FLUTTER', 'GITHUB',
+];
+
 const DIRECTIONS: Direction[] = [
   { r: 0, c: 1 },
   { r: 0, c: -1 },
@@ -39,7 +45,7 @@ const DIRECTIONS: Direction[] = [
   templateUrl: './mini-game.html',
   styleUrl: './mini-game.css',
 })
-export class MiniGame implements OnInit {
+export class MiniGame implements OnInit, OnDestroy {
   sourceWords: string[] = [];
 
   board = signal<BoardCell[][]>([]);
@@ -47,9 +53,9 @@ export class MiniGame implements OnInit {
   message = signal('');
 
   difficulty = signal<'easy' | 'medium' | 'hard'>('easy');
-  
+
   gridSize = computed(() => {
-    switch(this.difficulty()) {
+    switch (this.difficulty()) {
       case 'easy': return 10;
       case 'medium': return 12;
       case 'hard': return 15;
@@ -57,7 +63,7 @@ export class MiniGame implements OnInit {
   });
 
   wordCount = computed(() => {
-    switch(this.difficulty()) {
+    switch (this.difficulty()) {
       case 'easy': return 5;
       case 'medium': return 8;
       case 'hard': return 12;
@@ -65,23 +71,33 @@ export class MiniGame implements OnInit {
   });
 
   allowedDirections = computed(() => {
-    switch(this.difficulty()) {
-      case 'easy': 
-        return [ { r: 0, c: 1 }, { r: 1, c: 0 } ];
+    switch (this.difficulty()) {
+      case 'easy':
+        return [{ r: 0, c: 1 }, { r: 1, c: 0 }];
       case 'medium':
-        return [ { r: 0, c: 1 }, { r: 1, c: 0 }, { r: 1, c: 1 }, { r: -1, c: 1 } ];
+        return [{ r: 0, c: 1 }, { r: 1, c: 0 }, { r: 1, c: 1 }, { r: -1, c: 1 }];
       case 'hard':
         return DIRECTIONS;
     }
   });
-  
+
   leaderboard = signal<any[]>([]);
   playerName = signal('');
   gameSaved = signal(false);
-  startTime: number = 0;
+  isSaving = signal(false);
+  saveError = signal('');
+  startTime = 0;
+  elapsedSeconds = signal(0);
   timeTaken = signal(0);
 
   private startCell: CellPos | null = null;
+  private isDragging = false;
+  private dragEndCell: CellPos | null = null;
+  private wordStarts = new Map<string, CellPos>();
+  private wrongTimer?: ReturnType<typeof setTimeout>;
+  private hintTimer?: ReturnType<typeof setTimeout>;
+  private clockTimer?: ReturnType<typeof setInterval>;
+  private readonly isBrowser: boolean;
 
   foundCount = computed(() => this.words().filter((w) => w.found).length);
   totalCount = computed(() => this.words().length);
@@ -89,17 +105,23 @@ export class MiniGame implements OnInit {
 
   constructor(
     public translation: TranslationService,
-    private apiService: ApiService
-  ) {}
+    private apiService: ApiService,
+    @Inject(PLATFORM_ID) platformId: Object,
+  ) {
+    this.isBrowser = isPlatformBrowser(platformId);
+  }
 
   ngOnInit() {
-    this.sourceWords = ['JAVASCRIPT', 'PYTHON', 'JAVA', 'RUST', 'KOTLIN', 'SWIFT'];
+    this.sourceWords = [...DEFAULT_WORDS];
     this.newGame();
     this.fetchLeaderboard();
     this.apiService.getSettings().subscribe({
       next: (settings) => {
         if (settings && settings['game_words']) {
-          const customWords = settings['game_words'].split(',').map((w: string) => w.trim().toUpperCase()).filter((w: string) => w);
+          const customWords = settings['game_words']
+            .split(',')
+            .map((w: string) => w.trim().toUpperCase())
+            .filter((w: string) => w.length >= 2);
           if (customWords.length > 0) {
             this.sourceWords = customWords;
             this.newGame();
@@ -110,6 +132,12 @@ export class MiniGame implements OnInit {
     });
   }
 
+  ngOnDestroy() {
+    this.stopClock();
+    clearTimeout(this.wrongTimer);
+    clearTimeout(this.hintTimer);
+  }
+
   fetchLeaderboard() {
     this.apiService.getScores().subscribe({
       next: (data) => this.leaderboard.set(data),
@@ -118,16 +146,41 @@ export class MiniGame implements OnInit {
   }
 
   newGame(): void {
+    clearTimeout(this.wrongTimer);
+    clearTimeout(this.hintTimer);
+    this.stopClock();
+
     const generated = this.generateBoard();
     this.board.set(generated.board);
     this.words.set(generated.words.map((word) => ({ word, found: false })));
+    this.wordStarts = generated.starts;
     this.message.set(this.translation.translate('game.ready'));
     this.startCell = null;
-    
+    this.isDragging = false;
+    this.dragEndCell = null;
+
     this.startTime = Date.now();
+    this.elapsedSeconds.set(0);
     this.gameSaved.set(false);
+    this.isSaving.set(false);
+    this.saveError.set('');
     this.timeTaken.set(0);
     this.playerName.set('');
+
+    if (this.isBrowser) {
+      this.clockTimer = setInterval(() => {
+        if (!this.isCompleted()) {
+          this.elapsedSeconds.set(Math.floor((Date.now() - this.startTime) / 1000));
+        }
+      }, 1000);
+    }
+  }
+
+  private stopClock() {
+    if (this.clockTimer) {
+      clearInterval(this.clockTimer);
+      this.clockTimer = undefined;
+    }
   }
 
   setDifficulty(level: 'easy' | 'medium' | 'hard') {
@@ -143,16 +196,72 @@ export class MiniGame implements OnInit {
     return index;
   }
 
+  onPointerDown(r: number, c: number, event: PointerEvent): void {
+    if (this.isCompleted() || event.button > 0) return;
+    clearTimeout(this.wrongTimer);
+
+    // Si une première case était déjà sélectionnée (mode 2 clics), ce second clic valide la ligne
+    if (this.startCell && (this.startCell.r !== r || this.startCell.c !== c)) {
+      this.evaluateSelection(this.startCell, { r, c });
+      this.isDragging = false;
+      this.dragEndCell = null;
+      return;
+    }
+
+    this.isDragging = true;
+    this.startCell = { r, c };
+    this.dragEndCell = { r, c };
+    this.message.set(this.translation.translate('game.pick_end'));
+    this.highlightCells([{ r, c }]);
+  }
+
+  onPointerMove(event: PointerEvent): void {
+    if (!this.isDragging || !this.startCell || this.isCompleted() || !this.isBrowser) return;
+    const el = document.elementFromPoint(event.clientX, event.clientY) as HTMLElement | null;
+    const cellBtn = el?.closest('[data-row][data-col]') as HTMLElement | null;
+    if (!cellBtn) return;
+
+    const r = Number(cellBtn.dataset['row']);
+    const c = Number(cellBtn.dataset['col']);
+    if (Number.isNaN(r) || Number.isNaN(c)) return;
+    if (this.dragEndCell && this.dragEndCell.r === r && this.dragEndCell.c === c) return;
+
+    this.dragEndCell = { r, c };
+    const path = this.getLinePath(this.startCell, this.dragEndCell);
+    if (path.length > 0) {
+      this.highlightCells(path);
+    }
+  }
+
+  @HostListener('window:pointerup')
+  onPointerUp(): void {
+    if (!this.isDragging || !this.startCell) return;
+    this.isDragging = false;
+
+    const end = this.dragEndCell;
+    this.dragEndCell = null;
+
+    // Si l'utilisateur a glissé jusqu'à une autre case, on valide immédiatement
+    if (end && (end.r !== this.startCell.r || end.c !== this.startCell.c)) {
+      this.evaluateSelection(this.startCell, end);
+    }
+  }
+
   onCellClick(r: number, c: number): void {
+    // Géré via pointer events, conservé pour accessibilité clavier (Entrée / Espace)
+    if (this.isCompleted() || this.isDragging) return;
     if (!this.startCell) {
       this.startCell = { r, c };
       this.message.set(this.translation.translate('game.pick_end'));
       this.highlightCells([{ r, c }]);
       return;
     }
+    if (this.startCell.r === r && this.startCell.c === c) return;
+    this.evaluateSelection(this.startCell, { r, c });
+  }
 
-    const end = { r, c };
-    const path = this.getLinePath(this.startCell, end);
+  private evaluateSelection(start: CellPos, end: CellPos): void {
+    const path = this.getLinePath(start, end);
     if (path.length === 0) {
       this.clearSelection();
       this.message.set(this.translation.translate('game.invalid_line'));
@@ -167,39 +276,70 @@ export class MiniGame implements OnInit {
       this.markFound(path, target.word);
       this.message.set(this.translation.translate('game.word_found').replace('{word}', target.word));
       if (this.isCompleted()) {
+        this.stopClock();
+        const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
+        this.elapsedSeconds.set(elapsed);
+        this.timeTaken.set(elapsed);
         this.message.set(this.translation.translate('game.completed'));
-        this.timeTaken.set(Math.floor((Date.now() - this.startTime) / 1000));
       }
     } else {
       this.highlightCells(path);
-      setTimeout(() => this.clearSelection(), 450);
+      clearTimeout(this.wrongTimer);
+      this.wrongTimer = setTimeout(() => this.clearSelection(), 450);
       this.message.set(this.translation.translate('game.not_word'));
     }
 
     this.startCell = null;
   }
 
+  giveHint(): void {
+    if (this.isCompleted()) return;
+    const remaining = this.words().find((w) => !w.found);
+    if (!remaining) return;
+    const pos = this.wordStarts.get(remaining.word);
+    if (!pos) return;
+
+    this.startCell = null;
+    this.highlightCells([pos]);
+    clearTimeout(this.hintTimer);
+    this.hintTimer = setTimeout(() => this.clearSelection(), 1200);
+  }
+
   saveScore() {
-    if (!this.playerName()) return;
+    const name = this.playerName().trim();
+    if (!name || this.isSaving() || this.gameSaved()) return;
+
+    this.isSaving.set(true);
+    this.saveError.set('');
     const scoreData = {
-      player_name: this.playerName(),
+      player_name: name,
       score: this.foundCount(),
-      time_taken: this.timeTaken()
+      time_taken: this.timeTaken(),
     };
-    this.apiService.saveScore(scoreData).subscribe(() => {
-      this.gameSaved.set(true);
-      this.fetchLeaderboard();
+
+    this.apiService.saveScore(scoreData).subscribe({
+      next: () => {
+        this.isSaving.set(false);
+        this.gameSaved.set(true);
+        this.fetchLeaderboard();
+      },
+      error: () => {
+        this.isSaving.set(false);
+        this.saveError.set(this.translation.translate('game.save_error'));
+      },
     });
   }
 
-  updatePlayerName(event: any) {
-    this.playerName.set(event.target.value);
+  updatePlayerName(event: Event) {
+    this.playerName.set((event.target as HTMLInputElement).value);
   }
 
   clearSelection(): void {
     const board = this.board().map((row) => row.map((cell) => ({ ...cell, selected: false })));
     this.board.set(board);
     this.startCell = null;
+    this.isDragging = false;
+    this.dragEndCell = null;
   }
 
   private highlightCells(path: CellPos[]): void {
@@ -243,26 +383,32 @@ export class MiniGame implements OnInit {
     return path;
   }
 
-  private generateBoard(): { board: BoardCell[][]; words: string[] } {
+  private generateBoard(): { board: BoardCell[][]; words: string[]; starts: Map<string, CellPos> } {
     const size = this.gridSize();
     const board: string[][] = Array.from({ length: size }, () =>
       Array.from({ length: size }, () => '')
     );
-    let availableWords = [...this.sourceWords].sort(() => Math.random() - 0.5);
-    
-    // Pour ne garder que ceux qui rentrent
-    availableWords = availableWords.filter(w => w.length <= size);
-    
-    const words = availableWords.slice(0, this.wordCount());
+    const candidates = [...this.sourceWords]
+      .filter((w) => w.length <= size)
+      .sort(() => Math.random() - 0.5);
 
-    for (const word of words) {
-      this.tryPlaceWord(board, word);
+    const placedWords: string[] = [];
+    const starts = new Map<string, CellPos>();
+
+    for (const word of candidates) {
+      if (placedWords.length >= this.wordCount()) break;
+      const placedPos = this.tryPlaceWord(board, word);
+      if (placedPos) {
+        placedWords.push(word);
+        starts.set(word, placedPos);
+      }
     }
 
     this.fillRandomLetters(board);
 
     return {
-      words,
+      words: placedWords,
+      starts,
       board: board.map((row) => row.map((letter) => ({ letter, selected: false, found: false }))),
     };
   }
@@ -279,12 +425,11 @@ export class MiniGame implements OnInit {
     }
   }
 
-  private tryPlaceWord(board: string[][], word: string): void {
-    if (this.tryPlaceWordRandomly(board, word)) return;
-    this.tryPlaceWordFallback(board, word);
+  private tryPlaceWord(board: string[][], word: string): CellPos | null {
+    return this.tryPlaceWordRandomly(board, word) ?? this.tryPlaceWordFallback(board, word);
   }
 
-  private tryPlaceWordRandomly(board: string[][], word: string): boolean {
+  private tryPlaceWordRandomly(board: string[][], word: string): CellPos | null {
     const MAX_TRIES = 250;
     const size = this.gridSize();
     const dirs = this.allowedDirections();
@@ -297,16 +442,16 @@ export class MiniGame implements OnInit {
 
       if (this.canPlaceWord(board, word, placement)) {
         this.placeWord(board, word, placement);
-        return true;
+        return { r: placement.row, c: placement.col };
       }
     }
-    return false;
+    return null;
   }
 
-  private tryPlaceWordFallback(board: string[][], word: string): void {
+  private tryPlaceWordFallback(board: string[][], word: string): CellPos | null {
     const size = this.gridSize();
     const maxCols = size - word.length + 1;
-    if (maxCols <= 0) return;
+    if (maxCols <= 0) return null;
     const totalCells = size * maxCols;
     for (let i = 0; i < totalCells; i++) {
       const r = Math.floor(i / maxCols);
@@ -314,9 +459,10 @@ export class MiniGame implements OnInit {
       const placement = { row: r, col: c, dir: { r: 0, c: 1 } };
       if (this.canPlaceWord(board, word, placement)) {
         this.placeWord(board, word, placement);
-        return;
+        return { r, c };
       }
     }
+    return null;
   }
 
   private canPlaceWord(board: string[][], word: string, placement: Placement): boolean {
