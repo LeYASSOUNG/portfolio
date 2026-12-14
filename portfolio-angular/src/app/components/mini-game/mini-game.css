@@ -317,3 +317,13 @@
   touch-action: none;
   user-select: none;
 }
+
+@keyframes cellPop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+.board-cell.found {
+  animation: cellPop 0.32s ease;
+}

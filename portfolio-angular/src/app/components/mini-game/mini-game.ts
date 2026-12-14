@@ -89,6 +89,8 @@ export class MiniGame implements OnInit, OnDestroy {
   startTime = 0;
   elapsedSeconds = signal(0);
   timeTaken = signal(0);
+  hintsLeft = signal(3);
+  bestTime = signal<number | null>(null);
 
   private startCell: CellPos | null = null;
   private isDragging = false;
@@ -161,6 +163,8 @@ export class MiniGame implements OnInit, OnDestroy {
 
     this.startTime = Date.now();
     this.elapsedSeconds.set(0);
+    this.hintsLeft.set(3);
+    this.loadBestTime();
     this.gameSaved.set(false);
     this.isSaving.set(false);
     this.saveError.set('');
@@ -274,12 +278,16 @@ export class MiniGame implements OnInit, OnDestroy {
 
     if (target) {
       this.markFound(path, target.word);
+      if (this.isBrowser && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(20);
+      }
       this.message.set(this.translation.translate('game.word_found').replace('{word}', target.word));
       if (this.isCompleted()) {
         this.stopClock();
         const elapsed = Math.floor((Date.now() - this.startTime) / 1000);
         this.elapsedSeconds.set(elapsed);
         this.timeTaken.set(elapsed);
+        this.updateBestTime(elapsed);
         this.message.set(this.translation.translate('game.completed'));
       }
     } else {
@@ -293,16 +301,33 @@ export class MiniGame implements OnInit, OnDestroy {
   }
 
   giveHint(): void {
-    if (this.isCompleted()) return;
+    if (this.isCompleted() || this.hintsLeft() <= 0) return;
     const remaining = this.words().find((w) => !w.found);
     if (!remaining) return;
     const pos = this.wordStarts.get(remaining.word);
     if (!pos) return;
 
+    this.hintsLeft.update((n) => n - 1);
     this.startCell = null;
     this.highlightCells([pos]);
     clearTimeout(this.hintTimer);
     this.hintTimer = setTimeout(() => this.clearSelection(), 1200);
+  }
+
+  private loadBestTime(): void {
+    if (!this.isBrowser || typeof localStorage === 'undefined') return;
+    const raw = localStorage.getItem(`mini_game_best_${this.difficulty()}`);
+    const parsed = raw ? Number(raw) : NaN;
+    this.bestTime.set(Number.isFinite(parsed) && parsed >= 0 ? parsed : null);
+  }
+
+  private updateBestTime(elapsed: number): void {
+    if (!this.isBrowser || typeof localStorage === 'undefined') return;
+    const current = this.bestTime();
+    if (current === null || elapsed < current) {
+      this.bestTime.set(elapsed);
+      localStorage.setItem(`mini_game_best_${this.difficulty()}`, String(elapsed));
+    }
   }
 
   saveScore() {

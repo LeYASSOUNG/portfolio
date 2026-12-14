@@ -212,7 +212,7 @@
                 <button
                   type="button"
                   class="project-action-btn project-action-btn--demo"
-                  (click)="openDemoModal(project, $event)"
+                  (click)="trackProjectClick(project, 'demo'); openDemoModal(project, $event)"
                   [attr.aria-label]="translation.translate('projects.view_demo') + ' — ' + project.title"
                 >
                   <i class="fas fa-play-circle" aria-hidden="true"></i>
@@ -221,6 +221,7 @@
                 @if (project.githubUrl) {
                 <a
                   [href]="project.githubUrl"
+                  (click)="trackProjectClick(project, 'github')"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="project-action-btn"

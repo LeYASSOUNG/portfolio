@@ -418,6 +418,10 @@ export class Projects implements OnInit, AfterViewInit, OnDestroy {
     this.swiperTimer = setTimeout(() => this.initSwipers(), 200);
   }
 
+  trackProjectClick(project: any, kind: 'demo' | 'github'): void {
+    this.apiService.trackView(`/event/project-${kind}/${project.id || 'item'}`).subscribe();
+  }
+
   private async initSwipers() {
     this.destroySwipers();
     const cards = this.host.nativeElement.querySelectorAll('.project-glass-card');

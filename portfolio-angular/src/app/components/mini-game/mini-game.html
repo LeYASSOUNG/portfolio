@@ -21,6 +21,12 @@
             <i class="far fa-clock" aria-hidden="true"></i>
             <strong>{{ elapsedSeconds() }}s</strong>
           </span>
+          @if (bestTime() !== null) {
+            <span class="stat-pill">
+              <i class="fas fa-trophy" aria-hidden="true"></i>
+              {{ translation.translate('game.best') }}: <strong>{{ bestTime() }}s</strong>
+            </span>
+          }
           <div class="difficulty-group">
             <button type="button" class="difficulty-btn" [class.active]="difficulty() === 'easy'" (click)="setDifficulty('easy')">{{ translation.translate('game.easy') }}</button>
             <button type="button" class="difficulty-btn" [class.active]="difficulty() === 'medium'" (click)="setDifficulty('medium')">{{ translation.translate('game.medium') }}</button>
@@ -29,9 +35,9 @@
         </div>
 
         <div class="mini-game-actions">
-          <button type="button" class="btn-outline magnetic" (click)="giveHint()" [disabled]="isCompleted()">
+          <button type="button" class="btn-outline magnetic" (click)="giveHint()" [disabled]="isCompleted() || hintsLeft() <= 0">
             <i class="fas fa-lightbulb" aria-hidden="true"></i>
-            {{ translation.translate('game.hint_btn') }}
+            {{ translation.translate('game.hint_btn') }} ({{ hintsLeft() }})
           </button>
           <button type="button" class="btn-outline magnetic" (click)="clearSelection()">
             <i class="fas fa-eraser" aria-hidden="true"></i>
