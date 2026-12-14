@@ -15,24 +15,27 @@ use App\Http\Controllers\ScoreController;
 
 // Routes publiques
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-Route::get('/projects', [ProjectController::class, 'index']);
-Route::get('/projects/{project}', [ProjectController::class, 'show']);
-Route::get('/skills', [SkillController::class, 'index']);
-Route::get('/experiences', [ExperienceController::class, 'index']);
-Route::get('/certificates', [\App\Http\Controllers\Api\CertificateController::class, 'index']);
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/projects', [ProjectController::class, 'index']);
+    Route::get('/projects/{project}', [ProjectController::class, 'show']);
+    Route::get('/skills', [SkillController::class, 'index']);
+    Route::get('/experiences', [ExperienceController::class, 'index']);
+    Route::get('/certificates', [\App\Http\Controllers\Api\CertificateController::class, 'index']);
+    Route::get('/articles', [ArticleController::class, 'index']);
+    Route::get('/articles/{slug}', [ArticleController::class, 'show']);
+    Route::get('/settings', [\App\Http\Controllers\Api\SettingController::class, 'index']);
+    Route::get('/company-services', [\App\Http\Controllers\Api\CompanyServiceController::class, 'index']);
+    Route::get('/testimonials', [\App\Http\Controllers\Api\TestimonialController::class, 'index']);
+    Route::get('/articles/{id}/comments', [\App\Http\Controllers\Api\CommentController::class, 'index'])->whereNumber('id');
+    Route::get('/guestbook', [\App\Http\Controllers\Api\GuestbookController::class, 'index']);
+});
 Route::post('/messages', [MessageController::class, 'store'])->middleware('throttle:3,1');
 Route::get('/scores', [ScoreController::class, 'index'])->middleware('throttle:60,1');
 Route::post('/scores', [ScoreController::class, 'store'])->middleware('throttle:10,1');
 Route::post('/visits', [StatsController::class, 'recordVisit'])->middleware('throttle:60,1');
-Route::get('/articles', [ArticleController::class, 'index']);
-Route::get('/articles/{slug}', [ArticleController::class, 'show']);
-Route::get('/settings', [\App\Http\Controllers\Api\SettingController::class, 'index']);
-Route::get('/company-services', [\App\Http\Controllers\Api\CompanyServiceController::class, 'index']);
 Route::post('/analytics/track', [\App\Http\Controllers\Api\AnalyticsController::class, 'track'])->middleware('throttle:60,1');
 Route::post('/subscribe', [\App\Http\Controllers\Api\SubscriberController::class, 'subscribe'])->middleware('throttle:3,1');
 Route::post('/chat', [\App\Http\Controllers\Api\ChatController::class, 'chat'])->middleware('throttle:10,1');
-Route::get('/testimonials', [\App\Http\Controllers\Api\TestimonialController::class, 'index']);
-Route::get('/articles/{id}/comments', [\App\Http\Controllers\Api\CommentController::class, 'index'])->whereNumber('id');
 Route::post('/articles/{id}/comments', [\App\Http\Controllers\Api\CommentController::class, 'store'])->whereNumber('id')->middleware('throttle:5,1');
 Route::get('/github/stats', [\App\Http\Controllers\Api\GithubController::class, 'stats'])->middleware('throttle:30,1');
 Route::get('/now', [\App\Http\Controllers\Api\GithubController::class, 'now'])->middleware('throttle:30,1');
@@ -41,11 +44,10 @@ Route::get('/cv/download', [\App\Http\Controllers\Api\CvController::class, 'down
 Route::get('/seo', [\App\Http\Controllers\SeoController::class, 'index'])->middleware('throttle:60,1');
 
 // Socialite Auth
-Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Api\SocialAuthController::class, 'redirect']);
-Route::get('/auth/{provider}/callback', [\App\Http\Controllers\Api\SocialAuthController::class, 'callback']);
-
-// Guestbook
-Route::get('/guestbook', [\App\Http\Controllers\Api\GuestbookController::class, 'index']);
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('/auth/{provider}/redirect', [\App\Http\Controllers\Api\SocialAuthController::class, 'redirect']);
+    Route::get('/auth/{provider}/callback', [\App\Http\Controllers\Api\SocialAuthController::class, 'callback']);
+});
 
 // Routes accessibles à tout utilisateur authentifié (admin ou visiteur GitHub)
 Route::middleware('auth:sanctum')->group(function () {

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
+use App\Models\Certificate;
 use App\Models\Experience;
 use App\Models\Message;
 use App\Models\Project;
@@ -132,5 +134,76 @@ class ApiTest extends TestCase
         ]);
 
         $response->assertStatus(401);
+    }
+
+    public function test_certificates_require_admin_for_mutations_and_are_public_on_index(): void
+    {
+        Certificate::create([
+            'title' => 'Introduction to Modern AI',
+            'issuer' => 'Cybation',
+            'issued_at' => '2026-10-01',
+        ]);
+
+        $this->getJson('/api/certificates')
+            ->assertStatus(200)
+            ->assertJsonCount(1)
+            ->assertJsonFragment(['title' => 'Introduction to Modern AI']);
+
+        // Unauthenticated creation must be rejected
+        $this->postJson('/api/certificates', [
+            'title' => 'Hack Cert',
+            'issuer' => 'Evil',
+        ])->assertStatus(401);
+
+        // Guestbook-only token must be forbidden from admin routes
+        $guest = User::factory()->create();
+        $guestToken = $guest->createToken('guest', ['guestbook'])->plainTextToken;
+        $this->withHeader('Authorization', "Bearer {$guestToken}")
+            ->postJson('/api/certificates', ['title' => 'Hack', 'issuer' => 'Evil'])
+            ->assertStatus(403);
+
+        // Admin token succeeds
+        $admin = User::factory()->create();
+        $adminToken = $admin->createToken('admin', ['admin'])->plainTextToken;
+        $this->withHeader('Authorization', "Bearer {$adminToken}")
+            ->postJson('/api/certificates', [
+                'title' => 'AWS Cloud Practitioner',
+                'issuer' => 'AWS',
+                'credential_url' => 'https://aws.amazon.com/verification',
+            ])
+            ->assertStatus(201)
+            ->assertJsonFragment(['title' => 'AWS Cloud Practitioner']);
+    }
+
+    public function test_draft_articles_are_hidden_from_public_and_comments_bind_to_route_id(): void
+    {
+        $published = Article::create([
+            'title' => 'Article Public',
+            'slug' => 'article-public',
+            'content' => 'Contenu public',
+            'is_published' => true,
+        ]);
+
+        Article::create([
+            'title' => 'Brouillon Privé',
+            'slug' => 'brouillon-prive',
+            'content' => 'Contenu privé',
+            'is_published' => false,
+        ]);
+
+        $this->getJson('/api/articles')
+            ->assertStatus(200)
+            ->assertJsonCount(1)
+            ->assertJsonFragment(['title' => 'Article Public']);
+
+        $this->getJson('/api/articles/brouillon-prive')->assertStatus(404);
+
+        // Comment route {id} must take precedence over any body article_id
+        $this->postJson("/api/articles/{$published->id}/comments", [
+            'article_id' => 999999,
+            'author' => 'Visiteur',
+            'content' => 'Très bon article !',
+        ])->assertStatus(201)
+          ->assertJsonFragment(['article_id' => $published->id]);
     }
 }
