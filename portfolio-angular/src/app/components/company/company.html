@@ -105,12 +105,7 @@
 
     <!-- Appel à l'action CTA -->
     <div class="company-cta-wrap" appReveal>
-      <a href="https://yass-digital-lab.vercel.app/" target="_blank" rel="noopener noreferrer"
-        class="btn-primary magnetic"
-        aria-label="Découvrir nos produits sur le site officiel Yass Digital Lab (nouvelle fenêtre)">
-        <i class="fas fa-external-link-alt" aria-hidden="true"></i> {{ translation.translate('company.cta_website') }}
-      </a>
-      <a href="#contact" class="btn-secondary magnetic" aria-label="Demander un devis gratuit">
+      <a href="#contact" class="btn-primary magnetic" aria-label="Demander un devis gratuit">
         <i class="fas fa-file-signature" aria-hidden="true"></i> {{ translation.translate('company.cta_quote') }}
       </a>
       <a href="https://wa.me/2250749679002?text=Bonjour%20Yassoungo%2C%20je%20souhaite%20discuter%20d%27un%20projet."
@@ -118,6 +113,9 @@
         aria-label="Discuter sur WhatsApp (nouvelle fenêtre)">
         <i class="fab fa-whatsapp" aria-hidden="true"></i> {{ translation.translate('contact.whatsapp_cta') }}
       </a>
+      <span class="btn-secondary company-coming-soon" aria-disabled="true">
+        <i class="fas fa-hourglass-half" aria-hidden="true"></i> {{ translation.translate('company.coming_soon') }}
+      </span>
     </div>
   </div>
 </section>
